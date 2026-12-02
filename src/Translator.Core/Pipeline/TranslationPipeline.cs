@@ -66,6 +66,16 @@ public sealed class TranslationPipeline : ITranslationPipeline
     public event EventHandler<PipelineStatus>? StatusChanged;
     public event EventHandler<AudioLevelEventArgs>? AudioLevel;
 
+    /// <summary>Diagnostic trace lines (segment flow, dropped results, worker faults) for the app log.</summary>
+    public event EventHandler<string>? Diagnostic;
+
+    private long _segmentsReceived;
+
+    private void Trace(string message)
+    {
+        try { Diagnostic?.Invoke(this, message); } catch { /* tracing must never break the pipeline */ }
+    }
+
     // ───────────────────────────── lifecycle ─────────────────────────────
 
     public async Task StartAsync(CancellationToken ct = default)
@@ -143,7 +153,9 @@ public sealed class TranslationPipeline : ITranslationPipeline
             await _recognizer.LoadAsync(BuildRecognizerOptions(s), ct).ConfigureAwait(false);
 
             _runCts = new CancellationTokenSource();
-            _segments = Channel.CreateUnbounded<SpeechSegment>(new UnboundedChannelOptions { SingleReader = true });
+            // Not SingleReader: the single-consumer channel does not support ChannelReader.Count (NotSupportedException),
+            // which the recognition loop uses to skip stale partials. That exception used to kill the worker on the first partial.
+            _segments = Channel.CreateUnbounded<SpeechSegment>(new UnboundedChannelOptions { SingleReader = false });
             _translations = Channel.CreateUnbounded<TranscriptLine>(new UnboundedChannelOptions { SingleReader = true });
             _shownPartials.Clear();
             _finalized.Clear();
@@ -156,6 +168,10 @@ public sealed class TranslationPipeline : ITranslationPipeline
 
             await _capture.StartAsync(BuildCaptureOptions(s), ct).ConfigureAwait(false);
             _runSignature = RunSignature(s);
+            Interlocked.Exchange(ref _segmentsReceived, 0);
+            Trace($"started: {s.General.SourceLanguage}->{s.General.TargetLanguage} source={s.Audio.Source} " +
+                  $"loopback={s.Audio.LoopbackDeviceId ?? "default"} mic={s.Audio.MicrophoneDeviceId ?? "default"} " +
+                  $"backend={_recognizer.Backend} provider={s.Translation.ProviderId}");
             SetState(PipelineState.Listening, ListeningMessage(s));
         }
         catch (Exception ex)
@@ -199,6 +215,9 @@ public sealed class TranslationPipeline : ITranslationPipeline
 
     private void OnSegmentReady(object? sender, SpeechSegment segment)
     {
+        var n = Interlocked.Increment(ref _segmentsReceived);
+        if (n <= 3 || n % 50 == 0)
+            Trace($"segment #{n} id={segment.Id} final={segment.IsFinal} {segment.Samples.Length / 16000.0:0.0}s running={_runCts is not null} channel={_segments is not null}");
         if (_runCts is null) return;
         if (!segment.IsFinal && !_settings.Current.Audio.ShowPartialResults) return;
         _segments?.Writer.TryWrite(segment);
@@ -208,6 +227,7 @@ public sealed class TranslationPipeline : ITranslationPipeline
 
     private void OnCaptureStatusChanged(object? sender, AudioStatusEventArgs e)
     {
+        Trace($"capture {e.Status} {e.Kind} {e.Message}");
         if (_runCts is null) return;
         var source = e.Kind == AudioDeviceKind.Microphone ? "микрофон" : "системный звук";
         switch (e.Status)
@@ -240,12 +260,27 @@ public sealed class TranslationPipeline : ITranslationPipeline
                     if (_finalized.ContainsKey(segment.Id)) continue;
                     // A partial is only worth recognizing if nothing newer is waiting.
                     if (!segment.IsFinal && reader.Count > 0) continue;
-                    await ProcessSegmentAsync(segment, ct).ConfigureAwait(false);
+                    try
+                    {
+                        await ProcessSegmentAsync(segment, ct).ConfigureAwait(false);
+                    }
+                    catch (Exception ex) when (ex is not OperationCanceledException || !ct.IsCancellationRequested)
+                    {
+                        // Never let one bad segment (or a throwing subscriber) silently kill the recognition worker.
+                        Trace($"recognition worker: segment {segment.Id} failed: {ex}");
+                        RaiseStatus(PipelineState.Listening, "Ошибка распознавания: " + ex.Message, ex.Message);
+                    }
                 }
             }
         }
         catch (OperationCanceledException) when (ct.IsCancellationRequested) { }
         catch (ChannelClosedException) { }
+        catch (Exception ex)
+        {
+            Trace($"recognition worker stopped: {ex}");
+            RaiseStatus(PipelineState.Error, "Распознавание остановилось: " + ex.Message, ex.Message);
+        }
+        Trace("recognition worker exited");
     }
 
     private async Task ProcessSegmentAsync(SpeechSegment segment, CancellationToken ct)
@@ -274,12 +309,15 @@ public sealed class TranslationPipeline : ITranslationPipeline
         var target = s.General.TargetLanguage;
         if (result is null || string.IsNullOrWhiteSpace(result.Text))
         {
+            if (segment.IsFinal) Trace($"segment {segment.Id}: no reliable speech ({segment.Samples.Length / 16000.0:0.0}s)");
             if (segment.IsFinal) RemoveIfShown(segment);
             ReturnToListening();
             return;
         }
 
         var lowConfidence = result.Confidence < s.Recognition.MinConfidence;
+        if (segment.IsFinal)
+            Trace($"segment {segment.Id}: [{result.Language} {result.Confidence:0.00}] {result.ProcessingTime.TotalMilliseconds:0} ms");
 
         if (!segment.IsFinal)
         {

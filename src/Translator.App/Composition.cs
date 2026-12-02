@@ -40,13 +40,19 @@ public static class Composition
         s.AddSingleton<IModelManager>(_ => new ModelManager());
         s.AddSingleton<ITranslationService>(sp => new TranslationService(sp.GetRequiredService<ISettingsService>(), sp.GetRequiredService<HttpClient>()));
         s.AddSingleton<IHistoryRepository>(_ => new SqliteHistoryRepository());
-        s.AddSingleton<ITranslationPipeline>(sp => new TranslationPipeline(
-            sp.GetRequiredService<IAudioCaptureService>(),
-            sp.GetRequiredService<ISpeechRecognizer>(),
-            sp.GetRequiredService<IModelManager>(),
-            sp.GetRequiredService<ITranslationService>(),
-            sp.GetRequiredService<IHistoryRepository>(),
-            sp.GetRequiredService<ISettingsService>()));
+        s.AddSingleton<ITranslationPipeline>(sp =>
+        {
+            var pipeline = new TranslationPipeline(
+                sp.GetRequiredService<IAudioCaptureService>(),
+                sp.GetRequiredService<ISpeechRecognizer>(),
+                sp.GetRequiredService<IModelManager>(),
+                sp.GetRequiredService<ITranslationService>(),
+                sp.GetRequiredService<IHistoryRepository>(),
+                sp.GetRequiredService<ISettingsService>());
+            pipeline.Diagnostic += (_, message) => Log.Info("[pipeline] " + message);
+            pipeline.StatusChanged += (_, st) => Log.Info($"[pipeline] state {st.State}: {st.Message}{(st.Error is null ? "" : " | " + st.Error)}");
+            return pipeline;
+        });
         s.AddSingleton(sp => new OverlayService(sp.GetRequiredService<ISettingsService>(), sp.GetRequiredService<ITranslationPipeline>()));
         s.AddSingleton(_ => new HotkeyService());
         s.AddSingleton(_ => new UpdateService());

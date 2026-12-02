@@ -71,6 +71,7 @@ jobs:
           dotnet restore src/Translator.App/Translator.App.csproj
           dotnet restore tests/Data.Smoke/Data.Smoke.csproj
           dotnet restore tests/Translation.Smoke/Translation.Smoke.csproj
+          dotnet restore tests/Pipeline.Smoke/Pipeline.Smoke.csproj
 
       - name: Build (Release)
         run: |
@@ -79,11 +80,15 @@ jobs:
           dotnet build tests/Data.Smoke/Data.Smoke.csproj -c Release --no-restore
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           dotnet build tests/Translation.Smoke/Translation.Smoke.csproj -c Release --no-restore
+          dotnet build tests/Pipeline.Smoke/Pipeline.Smoke.csproj -c Release --no-restore
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
       # Offline: SQLite history + settings.
       - name: Smoke test - Data
         run: dotnet tests/Data.Smoke/bin/Release/net10.0-windows/Data.Smoke.dll
+
+      - name: Smoke test - Pipeline
+        run: dotnet tests/Pipeline.Smoke/bin/Release/net10.0-windows/Pipeline.Smoke.dll
 
       # Uses a local fake server plus a few real calls to Google/MyMemory; real-network
       # checks are skipped on rate limits / network errors, but external services can

@@ -2,7 +2,7 @@
 ; Built by build.ps1:  ISCC.exe /DAppVersion=1.0.0 /DPublishDir=..\artifacts\publish installer\Translator.iss
 
 #ifndef AppVersion
-  #define AppVersion "1.0.0"
+  #define AppVersion "1.0.1"
 #endif
 #ifndef PublishDir
   #define PublishDir "..\artifacts\publish"

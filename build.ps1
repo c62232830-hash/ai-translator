@@ -1,7 +1,7 @@
 # Builds Translator.exe (self-contained, no .NET install required) and Translator_Setup.exe.
 # Usage:  powershell -ExecutionPolicy Bypass -File .\build.ps1 [-Version 1.0.0] [-SkipInstaller]
 param(
-    [string]$Version = "1.0.0",
+    [string]$Version = "1.0.1",
     [switch]$SkipInstaller
 )
 $ErrorActionPreference = "Stop"
