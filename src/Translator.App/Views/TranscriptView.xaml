@@ -1,0 +1,173 @@
+<UserControl x:Class="Translator.App.Views.TranscriptView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <Grid Margin="28,4,28,24">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <!-- Header -->
+        <Grid Margin="0,0,0,16">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+            <StackPanel>
+                <TextBlock Text="Переводчик" Style="{StaticResource TitleText}" />
+                <StackPanel Orientation="Horizontal" Margin="0,4,0,0">
+                    <TextBlock Text="{Binding Languages.PairText}" Style="{StaticResource SecondaryText}" />
+                    <TextBlock Text="  ·  " Style="{StaticResource SecondaryText}" />
+                    <TextBlock Style="{StaticResource SecondaryText}">
+                        <Run Text="{Binding Session.Lines.Count, Mode=OneWay}" /><Run Text=" строк" />
+                    </TextBlock>
+                </StackPanel>
+            </StackPanel>
+            <!-- Style (Accent / Danger) is switched in code-behind: a Style cannot set Style from its own trigger. -->
+            <Button x:Name="ToggleRun" Grid.Column="1" Command="{Binding Session.ToggleCommand}" IsEnabled="{Binding Session.CanStart}"
+                    VerticalAlignment="Center" MinWidth="170" Style="{StaticResource AccentButton}">
+                <StackPanel Orientation="Horizontal">
+                    <TextBlock x:Name="ToggleGlyph" Text="&#xE768;" FontFamily="{StaticResource IconFont}" FontSize="12" VerticalAlignment="Center" Margin="0,0,8,0" />
+                    <TextBlock Text="{Binding Session.ToggleText}" />
+                </StackPanel>
+            </Button>
+        </Grid>
+
+        <!-- Toolbar -->
+        <Border Grid.Row="1" Style="{StaticResource SubtleCard}" Padding="10,8" Margin="0,0,0,12">
+            <WrapPanel VerticalAlignment="Center">
+                <ToggleButton Style="{StaticResource PillToggle}" IsChecked="{Binding ShowOriginals}" Margin="0,2,8,2">
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Text="&#xE8D2;" FontFamily="{StaticResource IconFont}" FontSize="13" VerticalAlignment="Center" Margin="0,0,8,0" />
+                        <TextBlock Text="Оригинал" />
+                    </StackPanel>
+                </ToggleButton>
+                <StackPanel Orientation="Horizontal" Margin="4,2,16,2" VerticalAlignment="Center">
+                    <TextBlock Text="&#xE8E9;" FontFamily="{StaticResource IconFont}" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" VerticalAlignment="Center" />
+                    <Slider Width="130" Minimum="12" Maximum="32" Value="{Binding FontSize}" Margin="10,0" SmallChange="1" LargeChange="2" ToolTip="Размер шрифта" />
+                    <TextBlock Text="&#xE8E9;" FontFamily="{StaticResource IconFont}" FontSize="17" Foreground="{StaticResource TextSecondaryBrush}" VerticalAlignment="Center" />
+                    <TextBlock Text="{Binding FontSize, StringFormat={}{0:0} px}" Style="{StaticResource CaptionText}" VerticalAlignment="Center" Margin="10,0,0,0" Width="36" />
+                </StackPanel>
+                <Button Margin="0,2,8,2" Command="{Binding CopyAllCommand}">
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Text="&#xE8C8;" FontFamily="{StaticResource IconFont}" FontSize="13" VerticalAlignment="Center" Margin="0,0,8,0" />
+                        <TextBlock Text="Копировать всё" />
+                    </StackPanel>
+                </Button>
+                <Button Margin="0,2,8,2" Command="{Binding ClearCommand}" Style="{StaticResource GhostButton}">
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Text="&#xE894;" FontFamily="{StaticResource IconFont}" FontSize="13" VerticalAlignment="Center" Margin="0,0,8,0" />
+                        <TextBlock Text="Очистить" />
+                    </StackPanel>
+                </Button>
+            </WrapPanel>
+        </Border>
+
+        <!-- Transcript -->
+        <Border Grid.Row="2" Style="{StaticResource Card}" Padding="0">
+            <Grid>
+                <ListBox x:Name="List" ItemsSource="{Binding Session.Lines}" Background="Transparent" BorderThickness="0"
+                         ItemContainerStyle="{StaticResource PlainItem}" Padding="8,8,8,8"
+                         ScrollViewer.HorizontalScrollBarVisibility="Disabled" ScrollViewer.CanContentScroll="True"
+                         VirtualizingPanel.IsVirtualizing="True" VirtualizingPanel.VirtualizationMode="Recycling" VirtualizingPanel.ScrollUnit="Pixel">
+                    <ListBox.Template>
+                        <ControlTemplate TargetType="ListBox">
+                            <ScrollViewer x:Name="Scroller" Padding="{TemplateBinding Padding}" Focusable="False" CanContentScroll="True">
+                                <ItemsPresenter />
+                            </ScrollViewer>
+                        </ControlTemplate>
+                    </ListBox.Template>
+                    <ListBox.ItemTemplate>
+                        <DataTemplate>
+                            <Border x:Name="Row" CornerRadius="10" Padding="16,12,10,12" Margin="0,2" Background="Transparent">
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto" />
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <Border x:Name="Bar" Width="3" CornerRadius="1.5" Background="White" Margin="-10,2,10,2" Opacity="0" />
+                                    <StackPanel Grid.Column="1">
+                                        <StackPanel Orientation="Horizontal" Margin="0,0,0,4">
+                                            <TextBlock Text="{Binding TimeText}" Style="{StaticResource CaptionText}" FontFamily="{StaticResource MonoFont}" />
+                                            <TextBlock Text="{Binding LanguagePair}" Style="{StaticResource CaptionText}" Margin="10,0,0,0" />
+                                            <TextBlock x:Name="MicGlyph" Text="&#xE720;" FontFamily="{StaticResource IconFont}" FontSize="11" Foreground="{StaticResource TextTertiaryBrush}"
+                                                       Margin="8,0,0,0" VerticalAlignment="Center" Visibility="{Binding IsMicrophone, Converter={StaticResource BoolToVis}}" />
+                                            <Border x:Name="LowConf" Style="{StaticResource Chip}" Padding="6,0" Margin="8,0,0,0" Visibility="Collapsed">
+                                                <TextBlock Text="неуверенно" FontSize="10" Foreground="{StaticResource WarningBrush}" />
+                                            </Border>
+                                        </StackPanel>
+                                        <TextBlock x:Name="Orig" Text="{Binding Original}" TextWrapping="Wrap" Foreground="{StaticResource TextSecondaryBrush}"
+                                                   FontSize="{Binding DataContext.OriginalFontSize, RelativeSource={RelativeSource AncestorType=ListBox}}"
+                                                   Visibility="{Binding DataContext.ShowOriginals, RelativeSource={RelativeSource AncestorType=ListBox}, Converter={StaticResource BoolToVis}}"
+                                                   Margin="0,0,0,4" />
+                                        <TextBlock x:Name="Trans" Text="{Binding DisplayTranslation}" TextWrapping="Wrap" Foreground="{StaticResource TextPrimaryBrush}"
+                                                   FontFamily="{StaticResource DisplayFont}"
+                                                   FontSize="{Binding DataContext.FontSize, RelativeSource={RelativeSource AncestorType=ListBox}}" />
+                                        <TextBlock Text="{Binding TranslationError}" Foreground="{StaticResource DangerBrush}" FontSize="11.5" Margin="0,4,0,0" TextWrapping="Wrap"
+                                                   Visibility="{Binding HasTranslationError, Converter={StaticResource BoolToVis}}" />
+                                    </StackPanel>
+                                    <StackPanel x:Name="Actions" Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Top" Opacity="0" Margin="8,0,0,0">
+                                        <Button Style="{StaticResource IconButton}" Content="&#xE8C8;" ToolTip="Копировать перевод" Command="{Binding CopyCommand}" Width="30" Height="30" />
+                                        <Button Style="{StaticResource IconButton}" Content="&#xE8D2;" ToolTip="Копировать оригинал" Command="{Binding CopyOriginalCommand}" Width="30" Height="30" />
+                                    </StackPanel>
+                                </Grid>
+                            </Border>
+                            <DataTemplate.Triggers>
+                                <DataTrigger Binding="{Binding IsCurrent}" Value="True">
+                                    <Setter TargetName="Row" Property="Background" Value="{StaticResource HighlightLineBrush}" />
+                                    <Setter TargetName="Bar" Property="Opacity" Value="1" />
+                                </DataTrigger>
+                                <DataTrigger Binding="{Binding IsFinal}" Value="False">
+                                    <Setter TargetName="Trans" Property="Opacity" Value="0.7" />
+                                    <Setter TargetName="Orig" Property="FontStyle" Value="Italic" />
+                                </DataTrigger>
+                                <DataTrigger Binding="{Binding IsTranslating}" Value="True">
+                                    <Setter TargetName="Trans" Property="Foreground" Value="{StaticResource TextTertiaryBrush}" />
+                                </DataTrigger>
+                                <DataTrigger Binding="{Binding IsLowConfidence}" Value="True">
+                                    <Setter TargetName="LowConf" Property="Visibility" Value="Visible" />
+                                    <Setter TargetName="Trans" Property="Opacity" Value="0.6" />
+                                </DataTrigger>
+                                <Trigger SourceName="Row" Property="IsMouseOver" Value="True">
+                                    <Setter TargetName="Actions" Property="Opacity" Value="1" />
+                                    <Setter TargetName="Row" Property="Background" Value="#0AFFFFFF" />
+                                </Trigger>
+                                <EventTrigger RoutedEvent="Loaded">
+                                    <BeginStoryboard>
+                                        <Storyboard>
+                                            <DoubleAnimation Storyboard.TargetName="Row" Storyboard.TargetProperty="Opacity" From="0.3" To="1" Duration="0:0:0.3" />
+                                        </Storyboard>
+                                    </BeginStoryboard>
+                                </EventTrigger>
+                            </DataTemplate.Triggers>
+                        </DataTemplate>
+                    </ListBox.ItemTemplate>
+                </ListBox>
+
+                <!-- Empty state -->
+                <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" IsHitTestVisible="False"
+                            Visibility="{Binding Session.Lines.Count, Converter={StaticResource NotEmptyToVis}, ConverterParameter=invert}">
+                    <Grid Width="72" Height="72">
+                        <Ellipse Fill="#0FFFFFFF" Stroke="#1AFFFFFF" />
+                        <TextBlock Text="&#xE8C1;" Style="{StaticResource IconText}" FontSize="28" Foreground="{StaticResource TextSecondaryBrush}" />
+                    </Grid>
+                    <TextBlock Text="Транскрипт пуст" Style="{StaticResource SubtitleText}" HorizontalAlignment="Center" Margin="0,16,0,0" />
+                    <TextBlock Text="Нажмите «Начать перевод» — каждая фраза появится здесь вместе с переводом." Style="{StaticResource SecondaryText}"
+                               HorizontalAlignment="Center" TextAlignment="Center" Margin="0,6,0,0" MaxWidth="360" />
+                </StackPanel>
+
+                <!-- Jump to latest -->
+                <Button x:Name="JumpButton" HorizontalAlignment="Center" VerticalAlignment="Bottom" Margin="0,0,0,16" Style="{StaticResource AccentButton}"
+                        Click="Jump_Click" Visibility="{Binding IsFollowing, Converter={StaticResource BoolToVis}, ConverterParameter=invert}"
+                        Effect="{StaticResource SoftShadow}" Padding="16,7">
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Text="&#xE74B;" FontFamily="{StaticResource IconFont}" FontSize="12" VerticalAlignment="Center" Margin="0,0,8,0" />
+                        <TextBlock Text="к последнему" />
+                    </StackPanel>
+                </Button>
+            </Grid>
+        </Border>
+    </Grid>
+</UserControl>

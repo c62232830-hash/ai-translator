@@ -1,0 +1,581 @@
+<UserControl x:Class="Translator.App.Views.SettingsView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ctl="clr-namespace:Translator.App.Controls"
+             xmlns:sys="clr-namespace:System;assembly=System.Runtime">
+    <UserControl.Resources>
+        <Style x:Key="SectionTitle" TargetType="TextBlock" BasedOn="{StaticResource SubtitleText}">
+            <Setter Property="FontSize" Value="20" />
+            <Setter Property="Margin" Value="0,28,0,4" />
+        </Style>
+        <Style x:Key="SectionHint" TargetType="TextBlock" BasedOn="{StaticResource SecondaryText}">
+            <Setter Property="Margin" Value="0,0,0,14" />
+        </Style>
+        <Style x:Key="RowTitle" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="14" />
+            <Setter Property="Foreground" Value="{StaticResource TextPrimaryBrush}" />
+            <Setter Property="TextWrapping" Value="Wrap" />
+        </Style>
+        <Style x:Key="RowDesc" TargetType="TextBlock" BasedOn="{StaticResource CaptionText}">
+            <Setter Property="TextWrapping" Value="Wrap" />
+            <Setter Property="TextTrimming" Value="None" />
+            <Setter Property="Margin" Value="0,2,0,0" />
+        </Style>
+        <Style x:Key="AnchorChip" TargetType="Button" BasedOn="{StaticResource GhostButton}">
+            <Setter Property="Padding" Value="12,5" />
+            <Setter Property="MinHeight" Value="30" />
+            <Setter Property="FontSize" Value="13" />
+            <Setter Property="Margin" Value="0,0,4,4" />
+        </Style>
+    </UserControl.Resources>
+
+    <Grid Margin="28,4,0,0">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <StackPanel Margin="0,0,28,8">
+            <TextBlock Text="Настройки" Style="{StaticResource TitleText}" />
+            <TextBlock Text="Изменения сохраняются и применяются сразу." Style="{StaticResource SecondaryText}" Margin="0,4,0,10" />
+            <WrapPanel>
+                <Button Style="{StaticResource AnchorChip}" Content="Язык и перевод" Tag="translation" Click="Anchor_Click" />
+                <Button Style="{StaticResource AnchorChip}" Content="Аудио" Tag="audio" Click="Anchor_Click" />
+                <Button Style="{StaticResource AnchorChip}" Content="Распознавание" Tag="models" Click="Anchor_Click" />
+                <Button Style="{StaticResource AnchorChip}" Content="Overlay" Tag="overlay" Click="Anchor_Click" />
+                <Button Style="{StaticResource AnchorChip}" Content="Горячие клавиши" Tag="hotkeys" Click="Anchor_Click" />
+                <Button Style="{StaticResource AnchorChip}" Content="Общие" Tag="general" Click="Anchor_Click" />
+            </WrapPanel>
+        </StackPanel>
+
+        <ScrollViewer x:Name="Scroller" Grid.Row="1" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+            <StackPanel x:Name="Sections" Margin="0,0,28,32" MaxWidth="980" HorizontalAlignment="Stretch">
+
+                <!-- ==================== TRANSLATION ==================== -->
+                <TextBlock x:Name="SecTranslation" Text="Язык и перевод" Style="{StaticResource SectionTitle}" Margin="0,8,0,4" />
+                <TextBlock Text="Языки речи и перевода, сервис перевода и его параметры." Style="{StaticResource SectionHint}" />
+
+                <Border Style="{StaticResource SettingRow}">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel>
+                            <TextBlock Text="Язык речи" Style="{StaticResource RowDesc}" Margin="0,0,0,6" />
+                            <ComboBox ItemsSource="{Binding Languages.SourceLanguages}" SelectedItem="{Binding Languages.Source}" DisplayMemberPath="Name" MaxDropDownHeight="360" />
+                        </StackPanel>
+                        <Button Grid.Column="1" Style="{StaticResource IconButton}" Content="&#xE8AB;" Width="40" Height="36" Margin="10,0" VerticalAlignment="Bottom"
+                                Command="{Binding Languages.SwapCommand}" ToolTip="Поменять местами" Background="{StaticResource ControlBrush}" />
+                        <StackPanel Grid.Column="2">
+                            <TextBlock Text="Язык перевода" Style="{StaticResource RowDesc}" Margin="0,0,0,6" />
+                            <ComboBox ItemsSource="{Binding Languages.TargetLanguages}" SelectedItem="{Binding Languages.Target}" DisplayMemberPath="Name" MaxDropDownHeight="360" />
+                        </StackPanel>
+                    </Grid>
+                </Border>
+
+                <TextBlock Text="СЕРВИС ПЕРЕВОДА" Style="{StaticResource OverlineText}" Margin="2,14,0,8" />
+                <ItemsControl ItemsSource="{Binding Providers}" Focusable="False">
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <UniformGrid x:Name="ProviderGrid" Columns="2" />
+                        </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <RadioButton Style="{StaticResource CardRadio}" GroupName="Provider" Margin="0,0,8,8" IsChecked="{Binding IsSelected}">
+                                <StackPanel>
+                                    <TextBlock Text="{Binding DisplayName}" FontWeight="SemiBold" FontSize="14" />
+                                    <TextBlock Text="{Binding Description}" Style="{StaticResource RowDesc}" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,4,0,0" />
+                                    <TextBlock Text="{Binding Badges}" Style="{StaticResource RowDesc}" Margin="0,6,0,0" />
+                                </StackPanel>
+                            </RadioButton>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+
+                <!-- DeepL -->
+                <Border Style="{StaticResource SettingRow}" Visibility="{Binding IsDeepL, Converter={StaticResource BoolToVis}}">
+                    <StackPanel>
+                        <TextBlock Text="Ключ DeepL API" Style="{StaticResource RowTitle}" />
+                        <TextBlock Text="Бесплатный ключ (оканчивается на «:fx») или Pro. Хранится в зашифрованном виде." Style="{StaticResource RowDesc}" Margin="0,2,0,8" />
+                        <ctl:SecretBox Value="{Binding DeepLApiKey, UpdateSourceTrigger=PropertyChanged}" Placeholder="xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx:fx" />
+                    </StackPanel>
+                </Border>
+
+                <!-- OpenAI -->
+                <Border Style="{StaticResource SettingRow}" Visibility="{Binding IsOpenAi, Converter={StaticResource BoolToVis}}">
+                    <StackPanel>
+                        <TextBlock Text="OpenAI-совместимый сервер" Style="{StaticResource RowTitle}" />
+                        <TextBlock Text="OpenAI, OpenRouter, LM Studio, Ollama и другие с API /chat/completions." Style="{StaticResource RowDesc}" Margin="0,2,0,10" />
+                        <TextBlock Text="Base URL" Style="{StaticResource RowDesc}" Margin="0,0,0,4" />
+                        <TextBox Text="{Binding OpenAiBaseUrl, UpdateSourceTrigger=PropertyChanged}" Tag="https://api.openai.com/v1" />
+                        <TextBlock Text="API-ключ" Style="{StaticResource RowDesc}" Margin="0,10,0,4" />
+                        <ctl:SecretBox Value="{Binding OpenAiApiKey, UpdateSourceTrigger=PropertyChanged}" Placeholder="sk-…  (можно оставить пустым для локальных серверов)" />
+                        <TextBlock Text="Модель" Style="{StaticResource RowDesc}" Margin="0,10,0,4" />
+                        <TextBox Text="{Binding OpenAiModel, UpdateSourceTrigger=PropertyChanged}" Tag="gpt-4o-mini" />
+                    </StackPanel>
+                </Border>
+
+                <!-- Gemini -->
+                <Border Style="{StaticResource SettingRow}" Visibility="{Binding IsGemini, Converter={StaticResource BoolToVis}}">
+                    <StackPanel>
+                        <TextBlock Text="Google Gemini" Style="{StaticResource RowTitle}" />
+                        <StackPanel Orientation="Horizontal" Margin="0,2,0,10">
+                            <TextBlock Text="Бесплатный ключ: " Style="{StaticResource RowDesc}" Margin="0" />
+                            <TextBlock Style="{StaticResource RowDesc}" Margin="0" Cursor="Hand" Foreground="{StaticResource InfoBrush}"
+                                       TextDecorations="Underline" MouseLeftButtonUp="GeminiLink_Click" Text="aistudio.google.com/apikey" />
+                        </StackPanel>
+                        <TextBlock Text="API-ключ" Style="{StaticResource RowDesc}" Margin="0,0,0,4" />
+                        <ctl:SecretBox Value="{Binding GeminiApiKey, UpdateSourceTrigger=PropertyChanged}" Placeholder="AIza…" />
+                        <TextBlock Text="Модель" Style="{StaticResource RowDesc}" Margin="0,10,0,4" />
+                        <ComboBox IsEditable="True" ItemsSource="{Binding GeminiModels}" Text="{Binding GeminiModel, UpdateSourceTrigger=LostFocus}" />
+                    </StackPanel>
+                </Border>
+
+                <!-- LibreTranslate -->
+                <Border Style="{StaticResource SettingRow}" Visibility="{Binding IsLibre, Converter={StaticResource BoolToVis}}">
+                    <StackPanel>
+                        <TextBlock Text="LibreTranslate" Style="{StaticResource RowTitle}" />
+                        <TextBlock Text="Публичный или собственный сервер (например, запущенный в Docker)." Style="{StaticResource RowDesc}" Margin="0,2,0,10" />
+                        <TextBlock Text="URL сервера" Style="{StaticResource RowDesc}" Margin="0,0,0,4" />
+                        <TextBox Text="{Binding LibreTranslateUrl, UpdateSourceTrigger=PropertyChanged}" Tag="https://libretranslate.com" />
+                        <TextBlock Text="API-ключ (если требуется)" Style="{StaticResource RowDesc}" Margin="0,10,0,4" />
+                        <ctl:SecretBox Value="{Binding LibreTranslateApiKey, UpdateSourceTrigger=PropertyChanged}" Placeholder="необязательно" />
+                    </StackPanel>
+                </Border>
+
+                <!-- Test -->
+                <Border Style="{StaticResource SettingRow}">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <Button Command="{Binding TestConnectionCommand}" IsEnabled="{Binding IsTesting, Converter={StaticResource InverseBool}}" VerticalAlignment="Center">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="&#xE703;" FontFamily="{StaticResource IconFont}" FontSize="13" VerticalAlignment="Center" Margin="0,0,8,0" />
+                                <TextBlock Text="Проверить подключение" />
+                            </StackPanel>
+                        </Button>
+                        <StackPanel Grid.Column="1" Orientation="Horizontal" Margin="14,0,0,0" VerticalAlignment="Center"
+                                    Visibility="{Binding TestResult, Converter={StaticResource NotEmptyToVis}}">
+                            <TextBlock x:Name="TestGlyph" FontFamily="{StaticResource IconFont}" FontSize="14" VerticalAlignment="Center" Margin="0,0,8,0">
+                                <TextBlock.Style>
+                                    <Style TargetType="TextBlock">
+                                        <Setter Property="Text" Value="&#xE895;" />
+                                        <Setter Property="Foreground" Value="{StaticResource TextSecondaryBrush}" />
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding TestOk}" Value="True">
+                                                <Setter Property="Text" Value="&#xE73E;" />
+                                                <Setter Property="Foreground" Value="{StaticResource SuccessBrush}" />
+                                            </DataTrigger>
+                                            <DataTrigger Binding="{Binding TestOk}" Value="False">
+                                                <Setter Property="Text" Value="&#xE711;" />
+                                                <Setter Property="Foreground" Value="{StaticResource DangerBrush}" />
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </TextBlock.Style>
+                            </TextBlock>
+                            <TextBlock Text="{Binding TestResult}" TextWrapping="Wrap" FontSize="13" VerticalAlignment="Center" MaxWidth="560"
+                                       Foreground="{StaticResource TextSecondaryBrush}" />
+                        </StackPanel>
+                    </Grid>
+                </Border>
+
+                <Border Style="{StaticResource SettingRow}">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="260" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel VerticalAlignment="Center" Margin="0,0,16,0">
+                            <TextBlock Text="Контекст: предыдущих предложений" Style="{StaticResource RowTitle}" />
+                            <TextBlock Text="AI-провайдеры учитывают предыдущие фразы для связного перевода" Style="{StaticResource RowDesc}" />
+                        </StackPanel>
+                        <Grid Grid.Column="1" VerticalAlignment="Center">
+                            <Slider Minimum="0" Maximum="10" Value="{Binding ContextSentences}" IsSnapToTickEnabled="True" TickFrequency="1" Margin="0,0,40,0" />
+                            <TextBlock Text="{Binding ContextSentences, StringFormat={}{0:0}}" Style="{StaticResource CaptionText}" HorizontalAlignment="Right" VerticalAlignment="Center" />
+                        </Grid>
+                    </Grid>
+                </Border>
+                <Border Style="{StaticResource SettingRow}">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="260" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel VerticalAlignment="Center" Margin="0,0,16,0">
+                            <TextBlock Text="Таймаут запроса" Style="{StaticResource RowTitle}" />
+                            <TextBlock Text="Сколько ждать ответа сервиса перевода" Style="{StaticResource RowDesc}" />
+                        </StackPanel>
+                        <Grid Grid.Column="1" VerticalAlignment="Center">
+                            <Slider Minimum="3" Maximum="60" Value="{Binding TimeoutSeconds}" IsSnapToTickEnabled="True" TickFrequency="1" Margin="0,0,40,0" />
+                            <TextBlock Text="{Binding TimeoutSeconds, StringFormat={}{0:0} с}" Style="{StaticResource CaptionText}" HorizontalAlignment="Right" VerticalAlignment="Center" />
+                        </Grid>
+                    </Grid>
+                </Border>
+                <Border Style="{StaticResource SettingRow}">
+                    <CheckBox Style="{StaticResource ToggleSwitch}" IsChecked="{Binding TranslatePartials}">
+                        <StackPanel>
+                            <TextBlock Text="Переводить промежуточные результаты" Style="{StaticResource RowTitle}" />
+                            <TextBlock Text="Перевод появляется раньше, но расходует больше запросов" Style="{StaticResource RowDesc}" />
+                        </StackPanel>
+                    </CheckBox>
+                </Border>
+
+                <!-- ==================== AUDIO ==================== -->
+                <TextBlock x:Name="SecAudio" Text="Аудио" Style="{StaticResource SectionTitle}" />
+                <TextBlock Text="Источник звука, устройства и детектор речи. Задержка перевода в основном зависит от паузы конца фразы." Style="{StaticResource SectionHint}" />
+
+                <Border Style="{StaticResource SettingRow}">
+                    <StackPanel>
+                        <Grid>
+                            <TextBlock Text="Источник" Style="{StaticResource RowTitle}" VerticalAlignment="Center" />
+                            <Border Style="{StaticResource SegmentHost}" HorizontalAlignment="Right">
+                                <StackPanel Orientation="Horizontal">
+                                    <RadioButton Style="{StaticResource SegmentRadio}" GroupName="SetSrc" Content="Системный звук" IsChecked="{Binding Audio.IsSystem}" />
+                                    <RadioButton Style="{StaticResource SegmentRadio}" GroupName="SetSrc" Content="Микрофон" IsChecked="{Binding Audio.IsMicrophone}" />
+                                    <RadioButton Style="{StaticResource SegmentRadio}" GroupName="SetSrc" Content="Оба" IsChecked="{Binding Audio.IsBoth}" />
+                                </StackPanel>
+                            </Border>
+                        </Grid>
+                        <Grid Margin="0,14,0,0">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="16" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <StackPanel>
+                                <TextBlock Text="Устройство вывода (loopback)" Style="{StaticResource RowDesc}" Margin="0,0,0,6" />
+                                <ComboBox ItemsSource="{Binding Audio.Loopbacks}" SelectedItem="{Binding Audio.SelectedLoopback}" IsEnabled="{Binding Audio.UsesLoopback}" />
+                            </StackPanel>
+                            <StackPanel Grid.Column="2">
+                                <TextBlock Text="Микрофон" Style="{StaticResource RowDesc}" Margin="0,0,0,6" />
+                                <ComboBox ItemsSource="{Binding Audio.Microphones}" SelectedItem="{Binding Audio.SelectedMicrophone}" IsEnabled="{Binding Audio.UsesMicrophone}" />
+                            </StackPanel>
+                        </Grid>
+                        <StackPanel Orientation="Horizontal" Margin="0,14,0,0">
+                            <Button Command="{Binding Audio.RefreshDevicesCommand}">
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Text="&#xE72C;" FontFamily="{StaticResource IconFont}" FontSize="13" VerticalAlignment="Center" Margin="0,0,8,0" />
+                                    <TextBlock Text="Обновить устройства" />
+                                </StackPanel>
+                            </Button>
+                            <Button Command="{Binding ReconnectCommand}" Margin="8,0,0,0" Style="{StaticResource GhostButton}">
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Text="&#xE703;" FontFamily="{StaticResource IconFont}" FontSize="13" VerticalAlignment="Center" Margin="0,0,8,0" />
+                                    <TextBlock Text="Переподключить" />
+                                </StackPanel>
+                            </Button>
+                        </StackPanel>
+                    </StackPanel>
+                </Border>
+
+                <Border Style="{StaticResource SettingRow}">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="260" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel VerticalAlignment="Center" Margin="0,0,16,0">
+                            <TextBlock Text="Усиление микрофона" Style="{StaticResource RowTitle}" />
+                            <TextBlock Text="Если вас слышно тихо — увеличьте" Style="{StaticResource RowDesc}" />
+                        </StackPanel>
+                        <Grid Grid.Column="1" VerticalAlignment="Center">
+                            <Slider Minimum="0.1" Maximum="4" Value="{Binding MicrophoneGain}" SmallChange="0.1" LargeChange="0.5" Margin="0,0,44,0" />
+                            <TextBlock Text="{Binding MicrophoneGain, StringFormat={}×{0:0.0}}" Style="{StaticResource CaptionText}" HorizontalAlignment="Right" VerticalAlignment="Center" />
+                        </Grid>
+                    </Grid>
+                </Border>
+                <Border Style="{StaticResource SettingRow}">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="260" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel VerticalAlignment="Center" Margin="0,0,16,0">
+                            <TextBlock Text="Чувствительность к речи" Style="{StaticResource RowTitle}" />
+                            <TextBlock Text="Выше — реагирует на более тихую речь, но и на шум" Style="{StaticResource RowDesc}" />
+                        </StackPanel>
+                        <Grid Grid.Column="1" VerticalAlignment="Center">
+                            <Slider Minimum="0" Maximum="1" Value="{Binding Sensitivity}" SmallChange="0.05" LargeChange="0.1" Margin="0,0,44,0" />
+                            <TextBlock Text="{Binding Sensitivity, Converter={StaticResource Percent}}" Style="{StaticResource CaptionText}" HorizontalAlignment="Right" VerticalAlignment="Center" />
+                        </Grid>
+                    </Grid>
+                </Border>
+                <Border Style="{StaticResource SettingRow}">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="260" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel VerticalAlignment="Center" Margin="0,0,16,0">
+                            <TextBlock Text="Задержка: пауза конца фразы" Style="{StaticResource RowTitle}" />
+                            <TextBlock Text="Меньше — быстрее перевод, больше — целые предложения" Style="{StaticResource RowDesc}" />
+                        </StackPanel>
+                        <Grid Grid.Column="1" VerticalAlignment="Center">
+                            <Slider Minimum="200" Maximum="2000" Value="{Binding EndOfSpeechSilenceMs}" SmallChange="50" LargeChange="100" Margin="0,0,60,0" />
+                            <TextBlock Text="{Binding EndOfSpeechSilenceMs, StringFormat={}{0:0} мс}" Style="{StaticResource CaptionText}" HorizontalAlignment="Right" VerticalAlignment="Center" />
+                        </Grid>
+                    </Grid>
+                </Border>
+                <Border Style="{StaticResource SettingRow}">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="260" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel VerticalAlignment="Center" Margin="0,0,16,0">
+                            <TextBlock Text="Максимальная длина фрагмента" Style="{StaticResource RowTitle}" />
+                            <TextBlock Text="Длинная непрерывная речь разрезается на части" Style="{StaticResource RowDesc}" />
+                        </StackPanel>
+                        <Grid Grid.Column="1" VerticalAlignment="Center">
+                            <Slider Minimum="3" Maximum="30" Value="{Binding MaxSegmentSeconds}" IsSnapToTickEnabled="True" TickFrequency="1" Margin="0,0,44,0" />
+                            <TextBlock Text="{Binding MaxSegmentSeconds, StringFormat={}{0:0} с}" Style="{StaticResource CaptionText}" HorizontalAlignment="Right" VerticalAlignment="Center" />
+                        </Grid>
+                    </Grid>
+                </Border>
+                <Border Style="{StaticResource SettingRow}">
+                    <StackPanel>
+                        <CheckBox Style="{StaticResource ToggleSwitch}" IsChecked="{Binding ShowPartialResults}">
+                            <StackPanel>
+                                <TextBlock Text="Промежуточные результаты" Style="{StaticResource RowTitle}" />
+                                <TextBlock Text="Показывать текст, пока человек ещё говорит" Style="{StaticResource RowDesc}" />
+                            </StackPanel>
+                        </CheckBox>
+                        <Grid Margin="0,12,0,0" Visibility="{Binding ShowPartialResults, Converter={StaticResource BoolToVis}}">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="260" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Text="Интервал обновления" Style="{StaticResource RowDesc}" VerticalAlignment="Center" />
+                            <Grid Grid.Column="1">
+                                <Slider Minimum="500" Maximum="3000" Value="{Binding PartialIntervalMs}" SmallChange="100" LargeChange="250" Margin="0,0,60,0" />
+                                <TextBlock Text="{Binding PartialIntervalMs, StringFormat={}{0:0} мс}" Style="{StaticResource CaptionText}" HorizontalAlignment="Right" VerticalAlignment="Center" />
+                            </Grid>
+                        </Grid>
+                    </StackPanel>
+                </Border>
+                <Border Style="{StaticResource SettingRow}">
+                    <CheckBox Style="{StaticResource ToggleSwitch}" IsChecked="{Binding NoiseSuppression}">
+                        <StackPanel>
+                            <TextBlock Text="Подавление шума" Style="{StaticResource RowTitle}" />
+                            <TextBlock Text="Фильтр низких частот и шумовой порог" Style="{StaticResource RowDesc}" />
+                        </StackPanel>
+                    </CheckBox>
+                </Border>
+
+                <!-- ==================== RECOGNITION ==================== -->
+                <TextBlock x:Name="SecModels" Text="Распознавание" Style="{StaticResource SectionTitle}" />
+                <TextBlock Style="{StaticResource SectionHint}" Text="Локальная модель Whisper. Большие модели точнее, маленькие — быстрее." />
+
+                <Border Style="{StaticResource SettingRow}">
+                    <StackPanel>
+                        <CheckBox Style="{StaticResource ToggleSwitch}" IsChecked="{Binding UseGpu}">
+                            <StackPanel>
+                                <TextBlock Text="Использовать видеокарту (GPU)" Style="{StaticResource RowTitle}" />
+                                <TextBlock Text="{Binding GpuStatusText}" Style="{StaticResource RowDesc}" />
+                            </StackPanel>
+                        </CheckBox>
+                        <TextBlock Style="{StaticResource RowDesc}" Margin="0,8,0,0"
+                                   Text="Vulkan использует обычный драйвер NVIDIA/AMD; CUDA требует установленного CUDA Toolkit 13." />
+                        <TextBlock Text="{Binding GpuFallbackReason}" Style="{StaticResource RowDesc}" Foreground="{StaticResource WarningBrush}" Margin="0,6,0,0"
+                                   Visibility="{Binding GpuFallbackReason, Converter={StaticResource NotEmptyToVis}}" />
+                        <Border Style="{StaticResource SubtleCard}" Padding="10,8" Margin="0,10,0,0" Background="{StaticResource WarningSoftBrush}" BorderBrush="#33FBBF24"
+                                Visibility="{Binding GpuRestartRequired, Converter={StaticResource BoolToVis}}">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="&#xE777;" Style="{StaticResource IconText}" FontSize="13" Foreground="{StaticResource WarningBrush}" Margin="0,0,10,0" />
+                                <TextBlock Text="Требуется перезапуск программы, чтобы включить GPU." FontSize="12.5" Foreground="{StaticResource TextPrimaryBrush}" VerticalAlignment="Center" />
+                            </StackPanel>
+                        </Border>
+                        <Border Style="{StaticResource SubtleCard}" Padding="10,8" Margin="0,10,0,0" Background="{StaticResource WarningSoftBrush}" BorderBrush="#33FBBF24"
+                                Visibility="{Binding CpuWarning, Converter={StaticResource BoolToVis}}">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="&#xE7BA;" Style="{StaticResource IconText}" FontSize="13" Foreground="{StaticResource WarningBrush}" Margin="0,0,10,0" />
+                                <TextBlock TextWrapping="Wrap" FontSize="12.5" Foreground="{StaticResource TextPrimaryBrush}" VerticalAlignment="Center" MaxWidth="640"
+                                           Text="На процессоре большие модели работают медленнее реального времени. Для CPU выберите модель Small или Base." />
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+                </Border>
+                <Border Style="{StaticResource SettingRow}">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="260" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel VerticalAlignment="Center" Margin="0,0,16,0">
+                            <TextBlock Text="Минимальная уверенность" Style="{StaticResource RowTitle}" />
+                            <TextBlock Text="Ниже порога фразы помечаются как «неуверенно»" Style="{StaticResource RowDesc}" />
+                        </StackPanel>
+                        <Grid Grid.Column="1" VerticalAlignment="Center">
+                            <Slider Minimum="0" Maximum="0.9" Value="{Binding MinConfidence}" SmallChange="0.05" LargeChange="0.1" Margin="0,0,44,0" />
+                            <TextBlock Text="{Binding MinConfidence, Converter={StaticResource Percent}}" Style="{StaticResource CaptionText}" HorizontalAlignment="Right" VerticalAlignment="Center" />
+                        </Grid>
+                    </Grid>
+                </Border>
+
+                <Grid Margin="2,14,0,8">
+                    <TextBlock Text="МОДЕЛИ WHISPER" Style="{StaticResource OverlineText}" Margin="0" VerticalAlignment="Center" />
+                    <TextBlock Text="{Binding Models.ModelsDirectory}" Style="{StaticResource CaptionText}" HorizontalAlignment="Right" MaxWidth="480" />
+                </Grid>
+                <ItemsControl ItemsSource="{Binding Models.Items}" ItemTemplate="{StaticResource ModelItemTemplate}" Focusable="False" />
+
+                <!-- ==================== OVERLAY ==================== -->
+                <TextBlock x:Name="SecOverlay" Text="Overlay" Style="{StaticResource SectionTitle}" />
+                <TextBlock Text="Плавающее окно субтитров поверх других приложений (обычный режим; для игр — Gaming Mode)." Style="{StaticResource SectionHint}" />
+
+                <Border Style="{StaticResource SettingRow}">
+                    <Grid>
+                        <StackPanel VerticalAlignment="Center" Margin="0,0,16,0">
+                            <TextBlock Text="Окно субтитров" Style="{StaticResource RowTitle}" />
+                            <TextBlock>
+                                <TextBlock.Style>
+                                    <Style TargetType="TextBlock" BasedOn="{StaticResource RowDesc}">
+                                        <Setter Property="Text" Value="Сейчас скрыто" />
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding Overlay.IsVisible}" Value="True">
+                                                <Setter Property="Text" Value="Сейчас показано" />
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </TextBlock.Style>
+                            </TextBlock>
+                        </StackPanel>
+                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+                            <Button Content="Показать / скрыть" Command="{Binding ToggleOverlayCommand}" />
+                            <Button Content="Сбросить позицию" Command="{Binding ResetOverlayPositionCommand}" Margin="8,0,0,0" Style="{StaticResource GhostButton}" />
+                        </StackPanel>
+                    </Grid>
+                </Border>
+                <Border Style="{StaticResource SettingRow}">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="260" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Text="Непрозрачность" Style="{StaticResource RowTitle}" VerticalAlignment="Center" />
+                        <Grid Grid.Column="1" VerticalAlignment="Center">
+                            <Slider Minimum="0.2" Maximum="1" Value="{Binding OverlayOpacity}" SmallChange="0.05" LargeChange="0.1" Margin="0,0,44,0" />
+                            <TextBlock Text="{Binding OverlayOpacity, Converter={StaticResource Percent}}" Style="{StaticResource CaptionText}" HorizontalAlignment="Right" VerticalAlignment="Center" />
+                        </Grid>
+                    </Grid>
+                </Border>
+                <Border Style="{StaticResource SettingRow}">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="260" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Text="Размер шрифта" Style="{StaticResource RowTitle}" VerticalAlignment="Center" />
+                        <Grid Grid.Column="1" VerticalAlignment="Center">
+                            <Slider Minimum="12" Maximum="40" Value="{Binding OverlayFontSize}" SmallChange="1" LargeChange="2" Margin="0,0,44,0" />
+                            <TextBlock Text="{Binding OverlayFontSize, StringFormat={}{0:0} px}" Style="{StaticResource CaptionText}" HorizontalAlignment="Right" VerticalAlignment="Center" />
+                        </Grid>
+                    </Grid>
+                </Border>
+                <Border Style="{StaticResource SettingRow}">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="260" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Text="Максимум строк" Style="{StaticResource RowTitle}" VerticalAlignment="Center" />
+                        <Grid Grid.Column="1" VerticalAlignment="Center">
+                            <Slider Minimum="1" Maximum="12" Value="{Binding OverlayMaxLines}" IsSnapToTickEnabled="True" TickFrequency="1" Margin="0,0,44,0" />
+                            <TextBlock Text="{Binding OverlayMaxLines, StringFormat={}{0:0}}" Style="{StaticResource CaptionText}" HorizontalAlignment="Right" VerticalAlignment="Center" />
+                        </Grid>
+                    </Grid>
+                </Border>
+                <Border Style="{StaticResource SettingRow}">
+                    <CheckBox Style="{StaticResource ToggleSwitch}" IsChecked="{Binding OverlayShowOriginal}">
+                        <StackPanel>
+                            <TextBlock Text="Показывать оригинал" Style="{StaticResource RowTitle}" />
+                            <TextBlock Text="Исходный текст над переводом" Style="{StaticResource RowDesc}" />
+                        </StackPanel>
+                    </CheckBox>
+                </Border>
+                <Border Style="{StaticResource SettingRow}">
+                    <CheckBox Style="{StaticResource ToggleSwitch}" IsChecked="{Binding OverlayTopmost}">
+                        <StackPanel>
+                            <TextBlock Text="Поверх всех окон" Style="{StaticResource RowTitle}" />
+                            <TextBlock Text="Окно субтитров не перекрывается другими приложениями" Style="{StaticResource RowDesc}" />
+                        </StackPanel>
+                    </CheckBox>
+                </Border>
+
+                <!-- ==================== HOTKEYS ==================== -->
+                <Grid>
+                    <TextBlock x:Name="SecHotkeys" Text="Горячие клавиши" Style="{StaticResource SectionTitle}" />
+                    <Button Content="По умолчанию" Style="{StaticResource GhostButton}" HorizontalAlignment="Right" VerticalAlignment="Bottom" Command="{Binding ResetHotkeysCommand}" />
+                </Grid>
+                <TextBlock Text="Глобальные сочетания работают в любом приложении. Нажмите на поле и введите комбинацию; Esc — отмена, Backspace — очистить." Style="{StaticResource SectionHint}" />
+                <ItemsControl ItemsSource="{Binding Hotkeys}" Focusable="False">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <Border Style="{StaticResource SettingRow}">
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <StackPanel VerticalAlignment="Center" Margin="0,0,16,0">
+                                        <TextBlock Text="{Binding Title}" Style="{StaticResource RowTitle}" />
+                                        <TextBlock Text="{Binding Description}" Style="{StaticResource RowDesc}" />
+                                        <TextBlock Text="{Binding Error}" Style="{StaticResource RowDesc}" Foreground="{StaticResource DangerBrush}"
+                                                   Visibility="{Binding HasError, Converter={StaticResource BoolToVis}}" />
+                                    </StackPanel>
+                                    <ctl:HotkeyBox Grid.Column="1" Gesture="{Binding Gesture, Mode=TwoWay}" Width="210" VerticalAlignment="Center"
+                                                   RecordingStarted="Hotkey_RecordingStarted" RecordingEnded="Hotkey_RecordingEnded" />
+                                    <Button Grid.Column="2" Style="{StaticResource IconButton}" Content="&#xE711;" FontSize="10" Margin="4,0,0,0" ToolTip="Убрать сочетание"
+                                            Command="{Binding ClearCommand}" VerticalAlignment="Center" />
+                                </Grid>
+                            </Border>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+
+                <!-- ==================== GENERAL ==================== -->
+                <TextBlock x:Name="SecGeneral" Text="Общие" Style="{StaticResource SectionTitle}" />
+                <TextBlock Text="Поведение приложения." Style="{StaticResource SectionHint}" />
+                <Border Style="{StaticResource SettingRow}">
+                    <CheckBox Style="{StaticResource ToggleSwitch}" IsChecked="{Binding SaveHistory}">
+                        <StackPanel>
+                            <TextBlock Text="Сохранять историю" Style="{StaticResource RowTitle}" />
+                            <TextBlock Text="Все переводы сохраняются локально в базе SQLite" Style="{StaticResource RowDesc}" />
+                        </StackPanel>
+                    </CheckBox>
+                </Border>
+                <Border Style="{StaticResource SettingRow}">
+                    <CheckBox Style="{StaticResource ToggleSwitch}" IsChecked="{Binding MinimizeToTrayOnClose}">
+                        <StackPanel>
+                            <TextBlock Text="Сворачивать в трей при закрытии" Style="{StaticResource RowTitle}" />
+                            <TextBlock Text="Кнопка × прячет окно, перевод продолжает работать" Style="{StaticResource RowDesc}" />
+                        </StackPanel>
+                    </CheckBox>
+                </Border>
+                <Border Style="{StaticResource SettingRow}">
+                    <CheckBox Style="{StaticResource ToggleSwitch}" IsChecked="{Binding StartMinimizedToTray}">
+                        <StackPanel>
+                            <TextBlock Text="Запускать свёрнутым в трей" Style="{StaticResource RowTitle}" />
+                            <TextBlock Text="Окно не появляется при старте программы" Style="{StaticResource RowDesc}" />
+                        </StackPanel>
+                    </CheckBox>
+                </Border>
+                <Border Style="{StaticResource SettingRow}">
+                    <CheckBox Style="{StaticResource ToggleSwitch}" IsChecked="{Binding ShowOverlayOnStart}">
+                        <StackPanel>
+                            <TextBlock Text="Показывать overlay при запуске" Style="{StaticResource RowTitle}" />
+                            <TextBlock Text="Окно субтитров открывается вместе с программой" Style="{StaticResource RowDesc}" />
+                        </StackPanel>
+                    </CheckBox>
+                </Border>
+                <TextBlock Text="{Binding SettingsDirectory, StringFormat=Файл настроек: {0}}" Style="{StaticResource CaptionText}" Margin="2,10,0,0" />
+            </StackPanel>
+        </ScrollViewer>
+    </Grid>
+</UserControl>

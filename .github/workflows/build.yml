@@ -1,0 +1,156 @@
+name: Build
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+    paths-ignore:
+      - "site/**"
+      - "**.md"
+      - ".github/ISSUE_TEMPLATE/**"
+      - ".github/workflows/pages.yml"
+  pull_request:
+    branches: [main]
+    paths-ignore:
+      - "site/**"
+      - "**.md"
+      - ".github/ISSUE_TEMPLATE/**"
+      - ".github/workflows/pages.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  DOTNET_NOLOGO: "true"
+  DOTNET_CLI_TELEMETRY_OPTOUT: "true"
+  DOTNET_SKIP_FIRST_TIME_EXPERIENCE: "true"
+
+jobs:
+  build:
+    name: Build, smoke-test, package
+    runs-on: windows-latest
+    timeout-minutes: 45
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup .NET 10
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+
+      # Inno Setup's VersionInfoVersion accepts only numeric versions (x.y.z[.w]),
+      # so CI builds use 0.0.<run_number> and tags must look like v1.2.3.
+      - name: Compute version
+        id: version
+        run: |
+          if ("${{ github.ref_type }}" -eq "tag") {
+            $v = "${{ github.ref_name }}" -replace '^v', ''
+            if ($v -notmatch '^\d+\.\d+\.\d+(\.\d+)?$') {
+              throw "Tag '${{ github.ref_name }}' must look like v1.2.3 (Inno Setup needs a numeric version)."
+            }
+          } else {
+            $v = "0.0.${{ github.run_number }}"
+          }
+          "version=$v" >> $env:GITHUB_OUTPUT
+          Write-Host "Version: $v"
+
+      # The solution file may not list every project, so build the projects explicitly.
+      - name: Restore
+        run: |
+          dotnet restore src/Translator.App/Translator.App.csproj
+          dotnet restore tests/Data.Smoke/Data.Smoke.csproj
+          dotnet restore tests/Translation.Smoke/Translation.Smoke.csproj
+
+      - name: Build (Release)
+        run: |
+          dotnet build src/Translator.App/Translator.App.csproj -c Release --no-restore
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          dotnet build tests/Data.Smoke/Data.Smoke.csproj -c Release --no-restore
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          dotnet build tests/Translation.Smoke/Translation.Smoke.csproj -c Release --no-restore
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      # Offline: SQLite history + settings.
+      - name: Smoke test - Data
+        run: dotnet tests/Data.Smoke/bin/Release/net10.0-windows/Data.Smoke.dll
+
+      # Uses a local fake server plus a few real calls to Google/MyMemory; real-network
+      # checks are skipped on rate limits / network errors, but external services can
+      # still be flaky, so this step never fails the build.
+      - name: Smoke test - Translation
+        continue-on-error: true
+        timeout-minutes: 10
+        run: dotnet tests/Translation.Smoke/bin/Release/net10.0-windows/Translation.Smoke.dll
+
+      # Not run in CI: Audio.Smoke (needs audio devices), Recognition.Smoke (needs a
+      # Whisper model and ideally a GPU), Overlay.Demo (needs an interactive desktop).
+
+      - name: Install Inno Setup
+        run: choco install innosetup -y --no-progress
+
+      - name: Build installer and portable zip
+        run: ./build.ps1 -Version "${{ steps.version.outputs.version }}"
+
+      - name: Upload artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: AI-Translator-${{ steps.version.outputs.version }}
+          path: |
+            artifacts/Translator_Setup.exe
+            artifacts/Translator_Portable_${{ steps.version.outputs.version }}.zip
+          if-no-files-found: error
+          retention-days: 30
+
+  release:
+    name: GitHub Release
+    needs: build
+    if: github.ref_type == 'tag' && startsWith(github.ref_name, 'v')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Download artifacts
+        uses: actions/download-artifact@v4
+        with:
+          name: AI-Translator-${{ needs.build.outputs.version }}
+          path: dist
+
+      - name: Extract release notes from CHANGELOG.md
+        env:
+          VERSION: ${{ needs.build.outputs.version }}
+        run: |
+          awk -v ver="$VERSION" '
+            index($0, "## [" ver "]") == 1 { found = 1; next }
+            found && /^## \[/ { exit }
+            found && /^\[[^]]+\]: / { next }
+            found { print }
+          ' CHANGELOG.md > release-notes.md
+          if ! grep -q '[^[:space:]]' release-notes.md; then
+            echo "Release $VERSION. See CHANGELOG.md for details." > release-notes.md
+          fi
+          printf '\n---\n\n**Установка:** скачайте `Translator_Setup.exe` и запустите. Portable: `Translator_Portable_%s.zip`.\nПри первом запуске загружается модель Whisper (~550 МБ).\n' "$VERSION" >> release-notes.md
+          cat release-notes.md
+
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          name: AI Translator ${{ needs.build.outputs.version }}
+          body_path: release-notes.md
+          fail_on_unmatched_files: true
+          files: |
+            dist/Translator_Setup.exe
+            dist/Translator_Portable_${{ needs.build.outputs.version }}.zip

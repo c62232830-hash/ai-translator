@@ -1,0 +1,79 @@
+name: Предложение функции
+description: Идея новой возможности или улучшения
+title: "[Идея]: "
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: Спасибо за идею! Чем подробнее описание, тем проще её реализовать.
+  - type: textarea
+    id: problem
+    attributes:
+      label: Какую задачу это решает?
+      description: Опишите ситуацию, в которой вам не хватает функции.
+      placeholder: "Когда я смотрю стрим, мне неудобно, что ..."
+    validations:
+      required: true
+  - type: textarea
+    id: solution
+    attributes:
+      label: Предлагаемое решение
+      description: Как, по-вашему, это должно работать?
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Альтернативы
+      description: Какие обходные пути или другие варианты вы рассматривали?
+  - type: dropdown
+    id: area
+    attributes:
+      label: Область
+      multiple: true
+      options:
+        - Распознавание речи (Whisper / GPU)
+        - Захват звука
+        - Перевод / провайдеры
+        - Оверлей / игровой режим
+        - История
+        - Горячие клавиши
+        - Интерфейс / настройки
+        - Установщик
+        - Другое
+  - type: input
+    id: windows
+    attributes:
+      label: Версия Windows (если важно)
+      placeholder: "Windows 11 24H2"
+  - type: input
+    id: gpu
+    attributes:
+      label: Видеокарта (если важно)
+      placeholder: "NVIDIA RTX 4070"
+  - type: dropdown
+    id: audio-source
+    attributes:
+      label: Источник звука (если важно)
+      options:
+        - Системный звук (loopback)
+        - Микрофон
+        - Не важно
+  - type: dropdown
+    id: provider
+    attributes:
+      label: Провайдер перевода (если важно)
+      options:
+        - Google Translate
+        - MyMemory
+        - DeepL
+        - Google Gemini
+        - OpenAI-совместимый (OpenAI / Ollama / LM Studio / другой)
+        - LibreTranslate
+        - Новый провайдер
+        - Не важно
+  - type: textarea
+    id: extra
+    attributes:
+      label: Дополнительно
+      description: Макеты, скриншоты, ссылки. Если это связано с текущим поведением, можно приложить лог из `%LOCALAPPDATA%\RealtimeTranslator\logs`.

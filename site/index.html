@@ -1,0 +1,398 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AI Translator — перевод речи в реальном времени для Windows</title>
+  <meta name="description" content="AI Translator — бесплатное приложение для Windows 10/11, которое переводит речь в реальном времени: YouTube, фильмы, игры, Discord, звонки и микрофон. Распознавание Whisper локально на GPU, субтитры поверх игр.">
+  <meta name="theme-color" content="#0a0a0c">
+  <meta name="color-scheme" content="dark">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="AI Translator — перевод речи в реальном времени">
+  <meta property="og:description" content="Субтитры с переводом поверх YouTube, фильмов, игр и Discord. Whisper локально на GPU, бесплатно и с открытым кодом.">
+  <meta property="og:image" content="assets/img/og.svg">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" type="image/svg+xml" href="assets/img/favicon.svg">
+  <link rel="stylesheet" href="assets/css/style.css">
+  <script src="assets/js/config.js"></script>
+</head>
+<body>
+  <!-- SVG icon sprite -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+    <defs>
+      <symbol id="i-windows" viewBox="0 0 24 24"><path fill="currentColor" d="M3 5.1 10.4 4v7.3H3zm0 13.8 7.4 1.1v-7.2H3zM11.3 3.9 21 2.5v8.8h-9.7zm0 16.2 9.7 1.4v-8.7h-9.7z"/></symbol>
+      <symbol id="i-github" viewBox="0 0 24 24"><path fill="currentColor" d="M12 2a10 10 0 0 0-3.16 19.49c.5.09.68-.22.68-.48v-1.7c-2.78.6-3.37-1.34-3.37-1.34-.45-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.6.07-.6 1 .07 1.53 1.03 1.53 1.03.9 1.52 2.34 1.08 2.91.83.09-.65.35-1.09.63-1.34-2.22-.25-4.55-1.11-4.55-4.94 0-1.09.39-1.98 1.03-2.68-.1-.25-.45-1.27.1-2.64 0 0 .84-.27 2.75 1.02a9.6 9.6 0 0 1 5 0c1.91-1.29 2.75-1.02 2.75-1.02.55 1.37.2 2.39.1 2.64.64.7 1.03 1.59 1.03 2.68 0 3.84-2.34 4.68-4.57 4.93.36.31.68.92.68 1.85v2.74c0 .27.18.58.69.48A10 10 0 0 0 12 2z"/></symbol>
+      <symbol id="i-wave" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" d="M3 12h1.5M7 8v8M10.5 5v14M14 9v6M17.5 7v10M21 12h-1"/></symbol>
+      <symbol id="i-chip" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"><rect x="6" y="6" width="12" height="12" rx="2.5"/><rect x="9.5" y="9.5" width="5" height="5" rx="1"/><path d="M9 2.5V6M15 2.5V6M9 18v3.5M15 18v3.5M2.5 9H6M2.5 15H6M18 9h3.5M18 15h3.5"/></g></symbol>
+      <symbol id="i-translate" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5h9M7.5 3v2M5 5c.6 3.6 2.8 6.3 6 7.5M10 5c-.7 3.8-3 6.6-6.5 8"/><path d="m12.5 21 4-9 4 9M14 18h5"/></g></symbol>
+      <symbol id="i-mic" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></g></symbol>
+      <symbol id="i-globe" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.7 5.6 3.7 9s-1.2 6.4-3.7 9c-2.5-2.6-3.7-5.6-3.7-9S9.5 5.6 12 3z"/></g></symbol>
+      <symbol id="i-stream" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M4 7h11M4 12h16M4 17h7"/><circle cx="15" cy="17" r="1" fill="currentColor"/><circle cx="18.5" cy="17" r="1" fill="currentColor" opacity=".5"/></g></symbol>
+      <symbol id="i-layers" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><rect x="3" y="4" width="14" height="11" rx="2.5"/><rect x="7" y="9" width="14" height="11" rx="2.5" fill="currentColor" fill-opacity=".12"/></g></symbol>
+      <symbol id="i-gamepad" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h10a5 5 0 0 1 4.9 6l-.8 3.9a2.4 2.4 0 0 1-4.2 1L15 16H9l-1.9 1.9a2.4 2.4 0 0 1-4.2-1L2.1 13A5 5 0 0 1 7 7z"/><path d="M7.5 10v4M5.5 12h4"/><circle cx="16" cy="11" r=".6" fill="currentColor"/><circle cx="18" cy="13" r=".6" fill="currentColor"/></g></symbol>
+      <symbol id="i-spark" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/><path d="M18.5 15.5l.7 1.8 1.8.7-1.8.7-.7 1.8-.7-1.8-1.8-.7 1.8-.7z"/></g></symbol>
+      <symbol id="i-history" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 12a8.5 8.5 0 1 0 2.5-6L3.5 8.5"/><path d="M3.5 4v4.5H8M12 7.5V12l3 2"/></g></symbol>
+      <symbol id="i-keyboard" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><rect x="2.5" y="6" width="19" height="12" rx="2.5"/><path d="M6 10h.01M9 10h.01M12 10h.01M15 10h.01M18 10h.01M8 14h8"/></g></symbol>
+      <symbol id="i-shield" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"><path d="M12 3l7.5 3v5.5c0 4.6-3.2 8.3-7.5 9.5-4.3-1.2-7.5-4.9-7.5-9.5V6z"/><path d="m8.8 12 2.2 2.2 4.3-4.4"/></g></symbol>
+      <symbol id="i-cursor-off" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"><path d="M5 3l13 7-6 1.5L9.5 18z"/><path d="M3 21 21 3" opacity=".7"/></g></symbol>
+      <symbol id="i-fade" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M4 12h3"/><path d="M9.5 12h2.5" opacity=".7"/><path d="M14.5 12h2" opacity=".45"/><path d="M19 12h1" opacity=".25"/></g></symbol>
+      <symbol id="i-gauge" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M4 17a8 8 0 1 1 16 0"/><path d="m12 17 3.5-5"/></g></symbol>
+      <symbol id="i-move" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><rect x="6" y="15" width="12" height="3" rx="1" fill="currentColor" fill-opacity=".35"/></g></symbol>
+      <symbol id="i-check" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="m5 12.5 4.5 4.5L19 7.5"/></symbol>
+      <symbol id="i-plus" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" d="M12 5v14M5 12h14"/></symbol>
+      <symbol id="i-arrow" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M5 12h14m-5-5 5 5-5 5"/></symbol>
+      <symbol id="i-download" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M12 4v11m-4.5-4.5L12 15l4.5-4.5M5 19.5h14"/></symbol>
+    </defs>
+  </svg>
+
+  <a class="skip-link" href="#main" data-i18n="skip">Перейти к содержимому</a>
+
+  <header class="nav" id="top">
+    <div class="nav__inner container">
+      <a class="brand" href="#top" aria-label="AI Translator">
+        <img src="assets/img/favicon.svg" alt="" width="28" height="28">
+        <span>AI Translator</span>
+      </a>
+      <nav class="nav__links" aria-label="Main">
+        <a href="#how" data-i18n="nav.how">Как это работает</a>
+        <a href="#features" data-i18n="nav.features">Возможности</a>
+        <a href="#gaming" data-i18n="nav.gaming">Gaming Mode</a>
+        <a href="#providers" data-i18n="nav.providers">Переводчики</a>
+        <a href="#faq" data-i18n="nav.faq">FAQ</a>
+      </nav>
+      <div class="nav__actions">
+        <div class="lang" role="group" aria-label="Language" data-i18n-attr="aria-label:lang.label">
+          <button type="button" class="lang__btn" data-lang="ru" aria-pressed="true">RU</button>
+          <button type="button" class="lang__btn" data-lang="uk" aria-pressed="false">UK</button>
+          <button type="button" class="lang__btn" data-lang="en" aria-pressed="false">EN</button>
+        </div>
+        <a class="btn btn--sm btn--light nav__cta" data-link="download" href="https://github.com/c62232830-hash/ai-translator/releases/latest/download/Translator_Setup.exe">
+          <svg class="ico" aria-hidden="true"><use href="#i-download"/></svg><span data-i18n="nav.download">Скачать</span>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main id="main">
+    <!-- HERO -->
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="hero__glow" aria-hidden="true"></div>
+      <div class="container hero__grid">
+        <div class="hero__copy">
+          <p class="eyebrow reveal"><span class="dot" aria-hidden="true"></span><span data-i18n="hero.eyebrow">Windows 10 / 11 · бесплатно · открытый код</span></p>
+          <h1 id="hero-title" class="hero__title reveal" data-i18n-html="hero.title">Понимайте любую речь.<br><span class="grad">В реальном времени.</span></h1>
+          <p class="hero__sub reveal" data-i18n="hero.sub">AI Translator слушает звук вашего компьютера и микрофон, распознаёт речь локально на видеокарте и показывает перевод субтитрами поверх YouTube, фильмов, игр, Discord и звонков.</p>
+          <div class="hero__cta reveal">
+            <a class="btn btn--light btn--lg" data-link="download" href="https://github.com/c62232830-hash/ai-translator/releases/latest/download/Translator_Setup.exe">
+              <svg class="ico" aria-hidden="true"><use href="#i-windows"/></svg>
+              <span data-i18n="hero.download">Скачать для Windows</span>
+            </a>
+            <a class="btn btn--glass btn--lg" data-link="repo" href="https://github.com/c62232830-hash/ai-translator" rel="noopener">
+              <svg class="ico" aria-hidden="true"><use href="#i-github"/></svg>
+              <span>GitHub</span>
+            </a>
+          </div>
+          <p class="hero__note reveal" data-i18n="hero.note">Последняя версия · Translator_Setup.exe · Windows 10/11 x64 · .NET не требуется</p>
+        </div>
+
+        <div class="hero__demo reveal" role="img" aria-label="Демонстрация: субтитры с переводом поверх видео" data-i18n-attr="aria-label:hero.demoLabel">
+          <div class="scene scene--video" aria-hidden="true">
+            <div class="scene__sky"></div>
+            <div class="scene__sun"></div>
+            <div class="scene__hills"></div>
+            <div class="scene__fig scene__fig--a"></div>
+            <div class="scene__fig scene__fig--b"></div>
+            <div class="scene__bar">
+              <span class="scene__play"></span>
+              <span class="scene__progress"><i></i></span>
+              <span class="scene__time">12:48</span>
+            </div>
+          </div>
+          <div class="overlay glass" aria-hidden="true">
+            <div class="overlay__head">
+              <span class="live"><i></i>LIVE</span>
+              <span class="overlay__lang"><span data-demo-src>EN</span> → <b data-demo-target>RU</b></span>
+              <span class="overlay__dots"><i></i><i></i><i></i></span>
+            </div>
+            <p class="overlay__orig" data-demo="hero-orig"></p>
+            <p class="overlay__tr" data-demo="hero-tr"></p>
+          </div>
+          <div class="demo-chip glass chip--gpu" aria-hidden="true"><svg class="ico"><use href="#i-chip"/></svg>Whisper · GPU</div>
+        </div>
+      </div>
+
+      <div class="container">
+        <ul class="sources reveal" aria-label="Источники звука" data-i18n-attr="aria-label:sources.label">
+          <li>YouTube</li><li data-i18n="sources.movies">Фильмы и сериалы</li><li data-i18n="sources.games">Игры</li><li>Discord</li><li data-i18n="sources.calls">Звонки</li><li data-i18n="sources.mic">Микрофон</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- HOW IT WORKS -->
+    <section class="section" id="how" aria-labelledby="how-title">
+      <div class="container">
+        <header class="section__head reveal">
+          <p class="kicker" data-i18n="how.kicker">Как это работает</p>
+          <h2 id="how-title" data-i18n="how.title">Три шага — меньше секунды</h2>
+          <p class="lead" data-i18n="how.lead">Никаких загрузок аудио в облако для распознавания. Всё начинается и заканчивается на вашем ПК — кроме текста, который вы отправляете выбранному переводчику.</p>
+        </header>
+        <ol class="steps">
+          <li class="step glass reveal">
+            <span class="step__num">01</span>
+            <span class="step__icon"><svg class="ico" aria-hidden="true"><use href="#i-wave"/></svg></span>
+            <h3 data-i18n="how.s1.t">Звук</h3>
+            <p data-i18n="how.s1.d">Захват системного звука (WASAPI loopback: игры, браузер, Discord) и/или микрофона — одновременно. Шумоподавление и автоматическое переподключение устройств.</p>
+          </li>
+          <li class="step glass reveal">
+            <span class="step__num">02</span>
+            <span class="step__icon"><svg class="ico" aria-hidden="true"><use href="#i-chip"/></svg></span>
+            <h3 data-i18n="how.s2.t">Распознавание на GPU</h3>
+            <p data-i18n="how.s2.d">Whisper (whisper.cpp) работает локально на видеокарте NVIDIA через CUDA или Vulkan, с запасным режимом на CPU. Язык определяется автоматически.</p>
+          </li>
+          <li class="step glass reveal">
+            <span class="step__num">03</span>
+            <span class="step__icon"><svg class="ico" aria-hidden="true"><use href="#i-translate"/></svg></span>
+            <h3 data-i18n="how.s3.t">Перевод</h3>
+            <p data-i18n="how.s3.d">Текст переводится выбранным сервисом — от бесплатного Google Translate до контекстного ИИ — и сразу появляется в оверлее, пока человек ещё говорит.</p>
+          </li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- FEATURES -->
+    <section class="section" id="features" aria-labelledby="features-title">
+      <div class="container">
+        <header class="section__head reveal">
+          <p class="kicker" data-i18n="feat.kicker">Возможности</p>
+          <h2 id="features-title" data-i18n="feat.title">Всё, что нужно, чтобы просто смотреть и слушать</h2>
+        </header>
+        <div class="features">
+          <article class="card glass reveal card--wide">
+            <span class="card__icon"><svg class="ico" aria-hidden="true"><use href="#i-chip"/></svg></span>
+            <h3 data-i18n="feat.f1.t">Whisper локально на GPU</h3>
+            <p data-i18n="feat.f1.d">Распознавание через whisper.cpp на NVIDIA (CUDA/Vulkan) или на процессоре. Модели скачиваются при первом запуске с прогрессом и проверкой целостности — рекомендуем Large v3 Turbo (~550 МБ).</p>
+          </article>
+          <article class="card glass reveal">
+            <span class="card__icon"><svg class="ico" aria-hidden="true"><use href="#i-mic"/></svg></span>
+            <h3 data-i18n="feat.f2.t">Система + микрофон</h3>
+            <p data-i18n="feat.f2.d">Системный звук и микрофон одновременно. Настройка чувствительности и задержки.</p>
+          </article>
+          <article class="card glass reveal">
+            <span class="card__icon"><svg class="ico" aria-hidden="true"><use href="#i-globe"/></svg></span>
+            <h3 data-i18n="feat.f3.t">≈30 языков</h3>
+            <p data-i18n="feat.f3.d">Автоопределение: украинский, русский, английский, немецкий, французский, испанский, итальянский, португальский, польский, японский, корейский, китайский и другие.</p>
+          </article>
+          <article class="card glass reveal">
+            <span class="card__icon"><svg class="ico" aria-hidden="true"><use href="#i-stream"/></svg></span>
+            <h3 data-i18n="feat.f4.t">Прогрессивный вывод</h3>
+            <p data-i18n="feat.f4.d">Частичный текст появляется, пока человек ещё говорит. Предложения никогда не дублируются.</p>
+          </article>
+          <article class="card glass reveal">
+            <span class="card__icon"><svg class="ico" aria-hidden="true"><use href="#i-layers"/></svg></span>
+            <h3 data-i18n="feat.f5.t">Плавающий оверлей</h3>
+            <p data-i18n="feat.f5.d">Полупрозрачное окно поверх всех приложений: оригинал и перевод, прозрачность, шрифт, размер, перетаскивание, закрепление, скрытие оригинала.</p>
+          </article>
+          <article class="card glass reveal">
+            <span class="card__icon"><svg class="ico" aria-hidden="true"><use href="#i-spark"/></svg></span>
+            <h3 data-i18n="feat.f6.t">Контекстный ИИ-перевод</h3>
+            <p data-i18n="feat.f6.d">Gemini или любая OpenAI-совместимая модель понимают сленг и идиомы, а не переводят слово в слово.</p>
+          </article>
+          <article class="card glass reveal">
+            <span class="card__icon"><svg class="ico" aria-hidden="true"><use href="#i-history"/></svg></span>
+            <h3 data-i18n="feat.f7.t">История</h3>
+            <p data-i18n="feat.f7.d">Все переводы в локальной базе SQLite: поиск, копирование, удаление. Историю можно отключить.</p>
+          </article>
+          <article class="card glass reveal">
+            <span class="card__icon"><svg class="ico" aria-hidden="true"><use href="#i-shield"/></svg></span>
+            <h3 data-i18n="feat.f8.t">Приватность</h3>
+            <p data-i18n="feat.f8.d">Аудио никогда не покидает ПК для распознавания. С локальной моделью через Ollama или LM Studio — офлайн целиком.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- GAMING MODE -->
+    <section class="section gaming" id="gaming" aria-labelledby="gaming-title">
+      <div class="container gaming__grid">
+        <div class="gaming__copy">
+          <p class="kicker reveal">Gaming Mode</p>
+          <h2 id="gaming-title" class="reveal" data-i18n="game.title">Субтитры поверх игры. Мышь и клавиши — ваши.</h2>
+          <p class="lead reveal" data-i18n="game.lead">Контурные субтитры, которые читаются на любом фоне, поверх игр в оконном режиме без рамок. Окно прозрачно для кликов и не перехватывает ни мышь, ни игровые клавиши.</p>
+          <ul class="ticks reveal">
+            <li><svg class="ico" aria-hidden="true"><use href="#i-cursor-off"/></svg><span data-i18n="game.p1">Click-through: не мешает управлению</span></li>
+            <li><svg class="ico" aria-hidden="true"><use href="#i-move"/></svg><span data-i18n="game.p2">Выбор позиции субтитров на экране</span></li>
+            <li><svg class="ico" aria-hidden="true"><use href="#i-fade"/></svg><span data-i18n="game.p3">Автоисчезновение после реплики</span></li>
+            <li><svg class="ico" aria-hidden="true"><use href="#i-gauge"/></svg><span data-i18n="game.p4">Минимальная нагрузка на CPU и GPU</span></li>
+          </ul>
+          <p class="note reveal" data-i18n="game.note">Эксклюзивный полноэкранный режим Windows не поддерживает оверлеи — включите в игре «оконный без рамок».</p>
+          <p class="reveal"><kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>G</kbd> <span class="muted" data-i18n="game.hotkey">— включить Gaming Mode</span></p>
+        </div>
+        <div class="game reveal" role="img" aria-label="Демонстрация Gaming Mode: субтитры поверх игровой сцены" data-i18n-attr="aria-label:game.demoLabel">
+          <div class="game__scene" aria-hidden="true">
+            <div class="game__sky"></div>
+            <div class="game__moon"></div>
+            <div class="game__mount game__mount--far"></div>
+            <div class="game__mount game__mount--near"></div>
+            <div class="game__fog"></div>
+            <div class="game__hud game__hud--hp"><i></i></div>
+            <div class="game__hud game__hud--map"></div>
+            <div class="game__cross"></div>
+            <div class="game__ammo">24 / 120</div>
+          </div>
+          <div class="game__subs" aria-hidden="true">
+            <p class="game__speaker">Commander</p>
+            <p class="game__line" data-demo="game-tr"></p>
+          </div>
+          <span class="game__badge glass" aria-hidden="true"><svg class="ico"><use href="#i-gamepad"/></svg>Gaming Mode</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- PROVIDERS -->
+    <section class="section" id="providers" aria-labelledby="providers-title">
+      <div class="container">
+        <header class="section__head reveal">
+          <p class="kicker" data-i18n="prov.kicker">Переводчики</p>
+          <h2 id="providers-title" data-i18n="prov.title">Выберите движок перевода — переключается в настройках</h2>
+        </header>
+        <div class="providers">
+          <article class="prov glass reveal">
+            <div class="prov__top"><span class="prov__logo" aria-hidden="true">G</span><span class="tag tag--ok" data-i18n="prov.free">Бесплатно</span></div>
+            <h3>Google Translate</h3>
+            <p data-i18n="prov.google">Работает сразу, без ключей. При сбое автоматически переключается на MyMemory.</p>
+          </article>
+          <article class="prov glass reveal">
+            <div class="prov__top"><span class="prov__logo" aria-hidden="true">M</span><span class="tag tag--ok" data-i18n="prov.free">Бесплатно</span></div>
+            <h3>MyMemory</h3>
+            <p data-i18n="prov.mymemory">Бесплатный онлайн-переводчик и резервный вариант для Google.</p>
+          </article>
+          <article class="prov glass reveal">
+            <div class="prov__top"><span class="prov__logo" aria-hidden="true">D</span><span class="tag" data-i18n="prov.key">API-ключ</span></div>
+            <h3>DeepL</h3>
+            <p data-i18n="prov.deepl">Естественный, аккуратный перевод для европейских языков.</p>
+          </article>
+          <article class="prov glass reveal">
+            <div class="prov__top"><span class="prov__logo" aria-hidden="true"><svg class="ico"><use href="#i-spark"/></svg></span><span class="tag tag--ai" data-i18n="prov.ai">Контекстный ИИ</span></div>
+            <h3>Google Gemini</h3>
+            <p data-i18n="prov.gemini">Учитывает контекст разговора: сленг, идиомы, игровые термины.</p>
+          </article>
+          <article class="prov glass reveal">
+            <div class="prov__top"><span class="prov__logo" aria-hidden="true">{ }</span><span class="tag tag--ai" data-i18n="prov.local">Можно локально</span></div>
+            <h3 data-i18n="prov.openaiT">OpenAI-совместимый API</h3>
+            <p data-i18n="prov.openai">Любой совместимый сервис, включая локальные Ollama и LM Studio.</p>
+          </article>
+          <article class="prov glass reveal">
+            <div class="prov__top"><span class="prov__logo" aria-hidden="true">L</span><span class="tag" data-i18n="prov.self">Свой сервер</span></div>
+            <h3>LibreTranslate</h3>
+            <p data-i18n="prov.libre">Открытый движок перевода — на публичном или собственном сервере.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- HOTKEYS + REQUIREMENTS -->
+    <section class="section" id="specs" aria-label="Горячие клавиши и системные требования" data-i18n-attr="aria-label:specs.label">
+      <div class="container split">
+        <div class="panel glass reveal">
+          <h2 class="panel__title" id="hotkeys-title"><svg class="ico" aria-hidden="true"><use href="#i-keyboard"/></svg><span data-i18n="keys.title">Горячие клавиши</span></h2>
+          <p class="muted" data-i18n="keys.lead">Глобальные — работают из любого приложения.</p>
+          <table class="keys" aria-labelledby="hotkeys-title">
+            <thead><tr><th scope="col" data-i18n="keys.combo">Сочетание</th><th scope="col" data-i18n="keys.action">Действие</th></tr></thead>
+            <tbody>
+              <tr><td><kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>T</kbd></td><td data-i18n="keys.t">Старт / стоп перевода</td></tr>
+              <tr><td><kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>O</kbd></td><td data-i18n="keys.o">Показать / скрыть оверлей</td></tr>
+              <tr><td><kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>G</kbd></td><td data-i18n="keys.g">Gaming Mode</td></tr>
+              <tr><td><kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>H</kbd></td><td data-i18n="keys.h">Показать / скрыть оригинал</td></tr>
+              <tr><td><kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>C</kbd></td><td data-i18n="keys.c">Копировать последний перевод</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="panel glass reveal" id="requirements">
+          <h2 class="panel__title"><svg class="ico" aria-hidden="true"><use href="#i-windows"/></svg><span data-i18n="req.title">Системные требования</span></h2>
+          <dl class="req">
+            <div><dt data-i18n="req.os">ОС</dt><dd>Windows 10 / 11 x64</dd></div>
+            <div><dt data-i18n="req.gpu">Видеокарта</dt><dd data-i18n="req.gpuV">Рекомендуется NVIDIA с 4+ ГБ видеопамяти</dd></div>
+            <div><dt>CPU</dt><dd data-i18n="req.cpuV">Работает и без GPU — медленнее</dd></div>
+            <div><dt data-i18n="req.disk">Модель</dt><dd data-i18n="req.diskV">Large v3 Turbo ≈ 550 МБ, скачивается при первом запуске</dd></div>
+            <div><dt data-i18n="req.runtime">Установка</dt><dd data-i18n="req.runtimeV">Translator_Setup.exe, .NET устанавливать не нужно</dd></div>
+            <div><dt data-i18n="req.license">Лицензия</dt><dd data-i18n="req.licenseV">MIT — бесплатно и с открытым кодом</dd></div>
+          </dl>
+        </div>
+      </div>
+    </section>
+
+    <!-- FAQ -->
+    <section class="section" id="faq" aria-labelledby="faq-title">
+      <div class="container container--narrow">
+        <header class="section__head reveal">
+          <p class="kicker">FAQ</p>
+          <h2 id="faq-title" data-i18n="faq.title">Частые вопросы</h2>
+        </header>
+        <div class="faq">
+          <div class="faq__item glass reveal">
+            <h3><button type="button" class="faq__q" aria-expanded="false" aria-controls="faq-a1" id="faq-q1"><span data-i18n="faq.q1">Мой звук куда-то отправляется?</span><svg class="ico" aria-hidden="true"><use href="#i-plus"/></svg></button></h3>
+            <div class="faq__a" id="faq-a1" role="region" aria-labelledby="faq-q1" hidden><p data-i18n="faq.a1">Нет. Распознавание речи выполняется локально моделью Whisper — аудио не покидает компьютер. Наружу уходит только распознанный текст, и только выбранному вами переводчику. С локальной моделью через Ollama или LM Studio не уходит ничего.</p></div>
+          </div>
+          <div class="faq__item glass reveal">
+            <h3><button type="button" class="faq__q" aria-expanded="false" aria-controls="faq-a2" id="faq-q2"><span data-i18n="faq.q2">Нужна ли мощная видеокарта?</span><svg class="ico" aria-hidden="true"><use href="#i-plus"/></svg></button></h3>
+            <div class="faq__a" id="faq-a2" role="region" aria-labelledby="faq-q2" hidden><p data-i18n="faq.a2">Рекомендуется NVIDIA с 4+ ГБ видеопамяти — распознавание идёт через CUDA или Vulkan. Без подходящей видеокарты приложение работает на процессоре, но медленнее.</p></div>
+          </div>
+          <div class="faq__item glass reveal">
+            <h3><button type="button" class="faq__q" aria-expanded="false" aria-controls="faq-a3" id="faq-q3"><span data-i18n="faq.q3">Работает ли в полноэкранных играх?</span><svg class="ico" aria-hidden="true"><use href="#i-plus"/></svg></button></h3>
+            <div class="faq__a" id="faq-a3" role="region" aria-labelledby="faq-q3" hidden><p data-i18n="faq.a3">Да, в режиме «оконный без рамок» (borderless). Эксклюзивный полноэкранный режим Windows не позволяет показывать поверх игры никакие оверлеи — переключите режим экрана в настройках игры.</p></div>
+          </div>
+          <div class="faq__item glass reveal">
+            <h3><button type="button" class="faq__q" aria-expanded="false" aria-controls="faq-a4" id="faq-q4"><span data-i18n="faq.q4">Какой переводчик выбрать?</span><svg class="ico" aria-hidden="true"><use href="#i-plus"/></svg></button></h3>
+            <div class="faq__a" id="faq-a4" role="region" aria-labelledby="faq-q4" hidden><p data-i18n="faq.a4">Для старта — Google Translate: бесплатно и без ключей, с автоматическим переходом на MyMemory. Для живой речи со сленгом лучше Google Gemini или OpenAI-совместимая модель. Для полной приватности — локальная модель через Ollama или LM Studio.</p></div>
+          </div>
+          <div class="faq__item glass reveal">
+            <h3><button type="button" class="faq__q" aria-expanded="false" aria-controls="faq-a5" id="faq-q5"><span data-i18n="faq.q5">Это правда бесплатно?</span><svg class="ico" aria-hidden="true"><use href="#i-plus"/></svg></button></h3>
+            <div class="faq__a" id="faq-a5" role="region" aria-labelledby="faq-q5" hidden><p data-i18n="faq.a5">Да. AI Translator — открытый проект под лицензией MIT. Платными могут быть только сторонние API (например, DeepL или Gemini), если вы решите ими пользоваться.</p></div>
+          </div>
+          <div class="faq__item glass reveal">
+            <h3><button type="button" class="faq__q" aria-expanded="false" aria-controls="faq-a6" id="faq-q6"><span data-i18n="faq.q6">Где хранятся модели?</span><svg class="ico" aria-hidden="true"><use href="#i-plus"/></svg></button></h3>
+            <div class="faq__a" id="faq-a6" role="region" aria-labelledby="faq-q6" hidden><p data-i18n="faq.a6">Модели Whisper скачиваются при первом запуске в локальную папку данных приложения на вашем компьютере, с индикатором прогресса и проверкой целостности. Повторно скачивать их не нужно.</p></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- FINAL CTA -->
+    <section class="section cta" aria-labelledby="cta-title">
+      <div class="container">
+        <div class="cta__box glass reveal">
+          <h2 id="cta-title" data-i18n="cta.title">Включите — и просто слушайте</h2>
+          <p class="lead" data-i18n="cta.lead">Установка за минуту. Модель скачается сама при первом запуске.</p>
+          <div class="hero__cta hero__cta--center">
+            <a class="btn btn--light btn--lg" data-link="download" href="https://github.com/c62232830-hash/ai-translator/releases/latest/download/Translator_Setup.exe">
+              <svg class="ico" aria-hidden="true"><use href="#i-windows"/></svg><span data-i18n="hero.download">Скачать для Windows</span>
+            </a>
+            <a class="btn btn--glass btn--lg" data-link="repo" href="https://github.com/c62232830-hash/ai-translator" rel="noopener">
+              <svg class="ico" aria-hidden="true"><use href="#i-github"/></svg><span data-i18n="cta.source">Исходный код</span>
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer__inner">
+      <div class="footer__brand">
+        <img src="assets/img/favicon.svg" alt="" width="24" height="24">
+        <span>AI Translator</span>
+      </div>
+      <p class="muted" data-i18n="footer.text">Открытый проект под лицензией MIT. Whisper — модель OpenAI; whisper.cpp и Whisper.net — открытые проекты их авторов. Названия сервисов перевода принадлежат их владельцам.</p>
+      <nav class="footer__links" aria-label="Footer">
+        <a data-link="repo" href="https://github.com/c62232830-hash/ai-translator" rel="noopener">GitHub</a>
+        <a data-link="releases" href="https://github.com/c62232830-hash/ai-translator/releases/latest" rel="noopener" data-i18n="footer.releases">Релизы</a>
+        <a href="#faq">FAQ</a>
+        <a href="#top" data-i18n="footer.top">Наверх</a>
+      </nav>
+    </div>
+  </footer>
+
+  <script src="assets/js/i18n.js"></script>
+  <script src="assets/js/main.js"></script>
+</body>
+</html>

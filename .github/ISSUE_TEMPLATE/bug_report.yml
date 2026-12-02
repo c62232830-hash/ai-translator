@@ -1,0 +1,111 @@
+name: Сообщение об ошибке
+description: Что-то работает не так, как ожидалось
+title: "[Ошибка]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Спасибо, что сообщаете об ошибке! Пожалуйста, **удалите API-ключи** из логов и скриншотов перед отправкой.
+        Об уязвимостях сообщайте приватно — см. SECURITY.md.
+  - type: input
+    id: app-version
+    attributes:
+      label: Версия AI Translator
+      description: Указана в окне «О программе» или в названии установщика.
+      placeholder: "1.0.0"
+    validations:
+      required: true
+  - type: dropdown
+    id: windows
+    attributes:
+      label: Версия Windows
+      options:
+        - Windows 11
+        - Windows 10
+        - Другое
+    validations:
+      required: true
+  - type: input
+    id: windows-build
+    attributes:
+      label: Сборка Windows
+      description: "Win+R → winver"
+      placeholder: "например, 24H2 (26100.xxxx)"
+  - type: input
+    id: gpu
+    attributes:
+      label: Видеокарта и драйвер
+      description: Модель GPU и версия драйвера; укажите, какой бэкенд показывает приложение (CUDA / Vulkan / CPU).
+      placeholder: "NVIDIA RTX 3060, драйвер 580.xx, бэкенд Vulkan"
+    validations:
+      required: true
+  - type: dropdown
+    id: audio-source
+    attributes:
+      label: Источник звука
+      options:
+        - Системный звук (loopback)
+        - Микрофон
+        - Не относится к ошибке
+    validations:
+      required: true
+  - type: dropdown
+    id: provider
+    attributes:
+      label: Провайдер перевода
+      options:
+        - Google Translate
+        - MyMemory
+        - DeepL
+        - Google Gemini
+        - OpenAI-совместимый (OpenAI / Ollama / LM Studio / другой)
+        - LibreTranslate
+        - Не относится к ошибке
+    validations:
+      required: true
+  - type: input
+    id: model
+    attributes:
+      label: Модель Whisper
+      placeholder: "Large v3 Turbo (Q5)"
+  - type: textarea
+    id: description
+    attributes:
+      label: Что произошло
+      description: Опишите проблему и что вы ожидали увидеть.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Шаги для воспроизведения
+      placeholder: |
+        1. Запустить приложение
+        2. Выбрать ...
+        3. Нажать ...
+        4. Увидеть ошибку
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Логи
+      description: |
+        Логи находятся в `%LOCALAPPDATA%\RealtimeTranslator\logs` (файл `app-ГГГГММДД.log`).
+        Вставьте релевантный фрагмент или перетащите файл сюда. Удалите API-ключи и личные данные.
+      render: text
+  - type: textarea
+    id: extra
+    attributes:
+      label: Дополнительно
+      description: Скриншоты, название игры/приложения, режим окна (borderless / fullscreen) и т. п.
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Проверка
+      options:
+        - label: Я поискал(а) похожие issue и не нашёл(ла) дубликата
+          required: true
+        - label: Я убедился(ась), что в логах и скриншотах нет API-ключей
+          required: true

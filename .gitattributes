@@ -1,0 +1,41 @@
+# Normalize line endings for all text files
+* text=auto
+
+# Source files: nicer diffs
+*.cs      text diff=csharp
+*.xaml    text diff=html
+*.csproj  text
+*.props   text
+*.targets text
+*.sln     text eol=crlf
+*.md      text diff=markdown
+*.yml     text
+*.yaml    text
+*.json    text
+*.html    text diff=html
+*.css     text diff=css
+*.js      text
+
+# Windows-only scripts must keep CRLF
+*.iss     text eol=crlf
+*.ps1     text eol=crlf
+*.cmd     text eol=crlf
+*.bat     text eol=crlf
+
+# Binary assets
+*.ico     binary
+*.png     binary
+*.jpg     binary
+*.jpeg    binary
+*.gif     binary
+*.webp    binary
+*.svg     text
+*.woff    binary
+*.woff2   binary
+*.wav     binary
+*.mp3     binary
+*.mp4     binary
+*.exe     binary
+*.dll     binary
+*.zip     binary
+*.bin     binary

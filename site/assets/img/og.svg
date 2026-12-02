@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" width="1200" height="630">
+  <defs>
+    <radialGradient id="bg" cx="0.8" cy="0" r="1">
+      <stop offset="0" stop-color="#2a2d38"/>
+      <stop offset="1" stop-color="#08080a"/>
+    </radialGradient>
+    <linearGradient id="t" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset="1" stop-color="#8d909b"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="630" fill="url(#bg)"/>
+  <g transform="translate(90 110)">
+    <rect width="88" height="88" rx="22" fill="#1c1c22" stroke="#ffffff" stroke-opacity=".18" stroke-width="2"/>
+    <g fill="#fff"><rect x="18" y="34" width="6" height="20" rx="3"/><rect x="28" y="26" width="6" height="36" rx="3"/><rect x="38" y="31" width="6" height="26" rx="3"/></g>
+    <path d="M52 36h20M52 44h14M52 52h18" stroke="#fff" stroke-width="5" stroke-linecap="round"/>
+    <text x="112" y="60" font-family="Segoe UI, Arial, sans-serif" font-size="40" font-weight="700" fill="#fff">AI Translator</text>
+  </g>
+  <text x="90" y="330" font-family="Segoe UI, Arial, sans-serif" font-size="68" font-weight="700" fill="url(#t)">Real-time speech translation</text>
+  <text x="90" y="400" font-family="Segoe UI, Arial, sans-serif" font-size="32" fill="#b4b6bf">YouTube · Movies · Games · Discord · Calls — Whisper on your GPU</text>
+  <rect x="90" y="470" width="1020" height="96" rx="20" fill="#ffffff" fill-opacity=".06" stroke="#ffffff" stroke-opacity=".14"/>
+  <text x="120" y="508" font-family="Segoe UI, Arial, sans-serif" font-size="22" fill="#8d909b">I can't believe we actually made it out of there.</text>
+  <text x="120" y="546" font-family="Segoe UI, Arial, sans-serif" font-size="28" font-weight="600" fill="#fff">Не верится, что нам правда удалось оттуда выбраться.</text>
+</svg>
