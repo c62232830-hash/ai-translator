@@ -33,6 +33,11 @@ Write-Host "==> Building Translator_Setup.exe" -ForegroundColor Cyan
 & $iscc "/DAppVersion=$Version" "/DPublishDir=$publishDir" "/O$artifacts" (Join-Path $root "installer\Translator.iss")
 if ($LASTEXITCODE -ne 0) { throw "ISCC failed" }
 
+# Checksum used by the in-app updater to verify the downloaded installer.
+$setup = Join-Path $artifacts "Translator_Setup.exe"
+$hash = (Get-FileHash $setup -Algorithm SHA256).Hash.ToLowerInvariant()
+Set-Content -Path "$setup.sha256" -Value "$hash  Translator_Setup.exe" -Encoding ascii -NoNewline
+
 # Portable build next to the installer.
 $zip = Join-Path $artifacts "Translator_Portable_$Version.zip"
 if (Test-Path $zip) { Remove-Item $zip -Force }

@@ -24,6 +24,11 @@ public sealed class GeneralSettings
     public bool MinimizeToTrayOnClose { get; set; } = true;
     public bool ShowOverlayOnStart { get; set; } = true;
     public bool FirstRunCompleted { get; set; }
+    /// <summary>Check GitHub Releases for a new version at startup (at most once per 12 h).</summary>
+    public bool CheckForUpdates { get; set; } = true;
+    public DateTime? LastUpdateCheckUtc { get; set; }
+    /// <summary>Version the user chose to skip ("Пропустить эту версию").</summary>
+    public string? SkippedUpdateVersion { get; set; }
 }
 
 public sealed class AudioSettings

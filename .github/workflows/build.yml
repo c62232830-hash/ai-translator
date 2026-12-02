@@ -108,6 +108,7 @@ jobs:
           name: AI-Translator-${{ steps.version.outputs.version }}
           path: |
             artifacts/Translator_Setup.exe
+            artifacts/Translator_Setup.exe.sha256
             artifacts/Translator_Portable_${{ steps.version.outputs.version }}.zip
           if-no-files-found: error
           retention-days: 30
@@ -153,4 +154,5 @@ jobs:
           fail_on_unmatched_files: true
           files: |
             dist/Translator_Setup.exe
+            dist/Translator_Setup.exe.sha256
             dist/Translator_Portable_${{ needs.build.outputs.version }}.zip
