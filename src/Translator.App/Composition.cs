@@ -1,4 +1,4 @@
-using System.Net.Http;
+﻿using System.Net.Http;
 using Microsoft.Extensions.DependencyInjection;
 using Translator.App.Services;
 using Translator.App.ViewModels;
@@ -14,6 +14,7 @@ using Translator.Overlay;
 using Translator.Recognition;
 using Translator.Settings;
 using Translator.Translation;
+using Translator.Updates;
 
 namespace Translator.App;
 
@@ -48,6 +49,7 @@ public static class Composition
             sp.GetRequiredService<ISettingsService>()));
         s.AddSingleton(sp => new OverlayService(sp.GetRequiredService<ISettingsService>(), sp.GetRequiredService<ITranslationPipeline>()));
         s.AddSingleton(_ => new HotkeyService());
+        s.AddSingleton(_ => new UpdateService());
 
         // ---- app services ----
         s.AddSingleton<ToastService>();
@@ -72,6 +74,7 @@ public static class Composition
         s.AddSingleton<HistoryViewModel>();
         s.AddSingleton<SettingsViewModel>();
         s.AddSingleton<AboutViewModel>();
+        s.AddSingleton<UpdatesViewModel>();
 
         return s.BuildServiceProvider(new ServiceProviderOptions { ValidateOnBuild = false });
     }

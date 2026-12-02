@@ -1,4 +1,4 @@
-using CommunityToolkit.Mvvm.ComponentModel;
+﻿using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Translator.App.Services;
 
@@ -7,7 +7,7 @@ namespace Translator.App.ViewModels;
 public sealed partial class MainViewModel : ObservableObject
 {
     public MainViewModel(NavigationService navigation, SessionViewModel session, ToastService toasts, DialogService dialogs,
-        OnboardingViewModel onboarding, OverlayController overlay)
+        OnboardingViewModel onboarding, OverlayController overlay, UpdatesViewModel updates)
     {
         Navigation = navigation;
         Session = session;
@@ -15,6 +15,7 @@ public sealed partial class MainViewModel : ObservableObject
         Dialogs = dialogs;
         Onboarding = onboarding;
         Overlay = overlay;
+        Updates = updates;
         Session.OnboardingRequested += (_, _) => Onboarding.Open();
         navigation.PropertyChanged += (_, e) =>
         {
@@ -32,6 +33,7 @@ public sealed partial class MainViewModel : ObservableObject
     public DialogService Dialogs { get; }
     public OnboardingViewModel Onboarding { get; }
     public OverlayController Overlay { get; }
+    public UpdatesViewModel Updates { get; }
     public IReadOnlyList<NavItem> NavItems => NavigationService.Items;
 
     [ObservableProperty] private NavItem? _selectedNav;

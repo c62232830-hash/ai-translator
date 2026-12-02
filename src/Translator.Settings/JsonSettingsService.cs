@@ -149,8 +149,10 @@ public sealed class JsonSettingsService : ISettingsService
                 {
                     File.Replace(tempPath, SettingsFilePath, destinationBackupFileName: null, ignoreMetadataErrors: true);
                 }
-                catch (PlatformNotSupportedException)
+                catch (Exception ex) when (ex is PlatformNotSupportedException or IOException or UnauthorizedAccessException)
                 {
+                    // File.Replace fails on some volumes (EFS/redirected folders: "Unable to remove the file to be replaced").
+                    // A plain overwrite-move is still a single rename on NTFS.
                     File.Move(tempPath, SettingsFilePath, overwrite: true);
                 }
             }

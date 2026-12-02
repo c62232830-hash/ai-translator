@@ -1,4 +1,4 @@
-using System.ComponentModel;
+﻿using System.ComponentModel;
 using System.Runtime.InteropServices;
 using System.Windows;
 using System.Windows.Controls;
@@ -18,6 +18,7 @@ public sealed class TrayService : IDisposable
     private ContextMenu? _menu;
     private MenuItem? _toggleItem, _overlayItem, _gamingItem;
     private bool _balloonShown;
+    private bool _updateBalloonActive;
 
     public TrayService(SessionViewModel session, OverlayController overlay)
     {
@@ -27,6 +28,8 @@ public sealed class TrayService : IDisposable
 
     public event EventHandler? ShowRequested;
     public event EventHandler? ExitRequested;
+    /// <summary>The user clicked the "update available" balloon (the main window is shown first).</summary>
+    public event EventHandler? UpdateBalloonClicked;
 
     [DllImport("user32.dll")]
     private static extern bool SetForegroundWindow(IntPtr hWnd);
@@ -53,6 +56,14 @@ public sealed class TrayService : IDisposable
             if (e.Button == WinForms.MouseButtons.Left) ShowRequested?.Invoke(this, EventArgs.Empty);
             else if (e.Button == WinForms.MouseButtons.Right) ShowMenu();
         };
+        _icon.BalloonTipClicked += (_, _) =>
+        {
+            if (!_updateBalloonActive) return;
+            _updateBalloonActive = false;
+            ShowRequested?.Invoke(this, EventArgs.Empty);
+            UpdateBalloonClicked?.Invoke(this, EventArgs.Empty);
+        };
+        _icon.BalloonTipClosed += (_, _) => _updateBalloonActive = false;
         BuildMenu();
         _session.PropertyChanged += OnSessionChanged;
         _overlay.PropertyChanged += (_, _) => UpdateMenu();
@@ -119,12 +130,25 @@ public sealed class TrayService : IDisposable
     {
         if (_balloonShown || _icon == null) return;
         _balloonShown = true;
+        _updateBalloonActive = false;
         try
         {
             _icon.ShowBalloonTip(3000, "AI Translator работает в фоне",
                 "Приложение свёрнуто в трей. Перевод и горячие клавиши продолжают работать.", WinForms.ToolTipIcon.None);
         }
         catch (Exception ex) { Log.Warn("Balloon failed", ex); }
+    }
+
+    public void NotifyUpdate(string version)
+    {
+        if (_icon == null) return;
+        try
+        {
+            _updateBalloonActive = true;
+            _icon.ShowBalloonTip(8000, $"Доступна версия {version}",
+                "Нажмите, чтобы открыть AI Translator и установить обновление.", WinForms.ToolTipIcon.Info);
+        }
+        catch (Exception ex) { Log.Warn("Update balloon failed", ex); }
     }
 
     public void Dispose()

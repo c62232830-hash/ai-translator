@@ -1,4 +1,4 @@
-using System.Windows;
+﻿using System.Windows;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using System.Windows.Threading;
@@ -34,6 +34,22 @@ public static class ScreenshotTour
                 Save(window, Path.Combine(folder, $"{item.Key.ToString().ToLowerInvariant()}-{w}x{h}.png"));
             }
         }
+        // Update banner (sample data, nothing is downloaded) at both sizes, with release notes expanded.
+        var sample = new Translator.Updates.UpdateInfo(new Version(1, 1, 0), "v1.1.0",
+            "## Что нового\n- **Gemini**: контекстный перевод сленга\n- Быстрее запуск модели на GPU\n- Исправлено мерцание субтитров в Gaming Mode",
+            DateTimeOffset.Now.AddDays(-1), new Uri("https://example.invalid/setup.exe"), 87_400_000, null,
+            new Uri("https://github.com/c62232830-hash/ai-translator/releases"));
+        vm.Navigation.Navigate(PageKey.About);
+        foreach (var (w, h) in sizes)
+        {
+            window.Width = w;
+            window.Height = h;
+            vm.Updates.ShowPreview(sample, expandNotes: w > 1000);
+            await Task.Delay(900);
+            Save(window, Path.Combine(folder, $"update-banner-{w}x{h}.png"));
+        }
+        vm.Updates.ClearPreview();
+
         // Onboarding dialog and a confirm dialog for completeness.
         vm.Onboarding.Open();
         await Task.Delay(900);

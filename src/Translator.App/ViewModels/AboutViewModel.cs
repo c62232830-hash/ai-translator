@@ -1,4 +1,4 @@
-using System.Diagnostics;
+﻿using System.Diagnostics;
 using System.Reflection;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -16,13 +16,15 @@ public sealed partial class AboutViewModel : ObservableObject, IPageViewModel
     private readonly IModelManager _models;
     private readonly ToastService _toast;
 
-    public AboutViewModel(ISettingsService settings, IModelManager models, ToastService toast)
+    public AboutViewModel(ISettingsService settings, IModelManager models, ToastService toast, UpdatesViewModel updates)
     {
+        Updates = updates;
         _settings = settings;
         _models = models;
         _toast = toast;
     }
 
+    public UpdatesViewModel Updates { get; }
     public string AppName => "AI Translator";
     public string Version
     {
@@ -59,7 +61,11 @@ public sealed partial class AboutViewModel : ObservableObject, IPageViewModel
     public string ModelsFolder => _models.ModelsDirectory;
     public string SettingsFolder => _settings.SettingsDirectory;
 
-    public void OnNavigatedTo() => OnPropertyChanged(nameof(Hotkeys));
+    public void OnNavigatedTo()
+    {
+        OnPropertyChanged(nameof(Hotkeys));
+        Updates.Refresh();
+    }
 
     [RelayCommand] private void OpenLogs() => OpenFolder(LogsFolder);
     [RelayCommand] private void OpenModels() => OpenFolder(ModelsFolder);

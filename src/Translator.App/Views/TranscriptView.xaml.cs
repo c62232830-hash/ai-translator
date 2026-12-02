@@ -1,4 +1,4 @@
-using System.ComponentModel;
+﻿using System.ComponentModel;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
@@ -50,7 +50,14 @@ public partial class TranscriptView : UserControl
     private void OnSessionChanged(object? sender, PropertyChangedEventArgs e)
     {
         if (e.PropertyName == nameof(SessionViewModel.IsRunning) || e.PropertyName == nameof(SessionViewModel.State))
-            ToggleGlyph.Text = _vm?.Session.IsRunning == true ? "" : "";
+            UpdateToggle();
+    }
+
+    private void UpdateToggle()
+    {
+        bool running = _vm?.Session.IsRunning == true;
+        ToggleGlyph.Text = running ? "\uE71A" : "\uE768";
+        ToggleRun.Style = (Style)FindResource(running ? "DangerButton" : "AccentButton");
     }
 
     private void OnLineAdded(object? sender, TranscriptLineViewModel e)

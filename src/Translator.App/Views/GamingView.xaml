@@ -49,11 +49,11 @@
                         <TextBlock Style="{StaticResource SecondaryText}" Margin="0,6,0,0" MaxWidth="640" HorizontalAlignment="Left"
                                    Text="Компактные субтитры поверх игры: не перехватывают мышь, не забирают фокус и плавно исчезают. Работает в оконном режиме без рамки (borderless windowed) и в обычном окне." />
                         <Border Style="{StaticResource SubtleCard}" Margin="0,12,0,0" Padding="12,8" HorizontalAlignment="Left" Background="{StaticResource WarningSoftBrush}" BorderBrush="#33FBBF24">
-                            <StackPanel Orientation="Horizontal">
-                                <TextBlock Text="&#xE7BA;" Style="{StaticResource IconText}" FontSize="13" Foreground="{StaticResource WarningBrush}" Margin="0,0,10,0" />
-                                <TextBlock Style="{StaticResource BodyText}" FontSize="12.5" Foreground="{StaticResource TextSecondaryBrush}" MaxWidth="560"
+                            <DockPanel>
+                                <TextBlock DockPanel.Dock="Left" Text="&#xE7BA;" Style="{StaticResource IconText}" FontSize="13" Foreground="{StaticResource WarningBrush}" Margin="0,0,10,0" VerticalAlignment="Top" Padding="0,2,0,0" />
+                                <TextBlock Style="{StaticResource BodyText}" FontSize="12.5" Foreground="{StaticResource TextSecondaryBrush}" MaxWidth="560" TextWrapping="Wrap"
                                            Text="В эксклюзивном полноэкранном режиме Windows не показывает окна поверх игры — переключите игру в «Без рамки» / «Borderless»." />
-                            </StackPanel>
+                            </DockPanel>
                         </Border>
                     </StackPanel>
                     <StackPanel Grid.Column="2" VerticalAlignment="Top">

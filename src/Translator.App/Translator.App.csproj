@@ -1,4 +1,4 @@
-<Project Sdk="Microsoft.NET.Sdk">
+﻿<Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
@@ -49,6 +49,7 @@
     <ProjectReference Include="..\Translator.History\Translator.History.csproj" />
     <ProjectReference Include="..\Translator.Settings\Translator.Settings.csproj" />
     <ProjectReference Include="..\Translator.Overlay\Translator.Overlay.csproj" />
+    <ProjectReference Include="..\Translator.Updates\Translator.Updates.csproj" />
   </ItemGroup>
 
 </Project>

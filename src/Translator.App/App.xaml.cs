@@ -1,4 +1,4 @@
-using System.Windows;
+﻿using System.Windows;
 using System.Windows.Threading;
 using Microsoft.Extensions.DependencyInjection;
 using Translator.App.Services;
@@ -75,6 +75,9 @@ public partial class App : Application
             else _window.Show();
 
             _single.ListenForActivation(() => Dispatcher.BeginInvoke(ShowMainWindow));
+
+            // Background update check (silent on errors; banner + sidebar badge + tray balloon when found).
+            _ = _services.GetRequiredService<UpdatesViewModel>().StartupCheckAsync(TimeSpan.FromSeconds(5));
 
             if (hotkeyErrors.Count > 0)
                 _services.GetRequiredService<ToastService>().Warning(

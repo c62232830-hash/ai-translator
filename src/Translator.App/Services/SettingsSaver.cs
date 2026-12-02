@@ -1,4 +1,4 @@
-using System.Windows.Threading;
+﻿using System.Windows.Threading;
 using Translator.App.ViewModels;
 using Translator.Core.Settings;
 
@@ -18,6 +18,7 @@ public sealed class SettingsSaver
     private readonly IServiceProvider _services;
     private readonly DispatcherTimer _timer;
     private SettingsImpact _pending;
+    private string _lastSaved;
 
     public SettingsSaver(ISettingsService settings, OverlayController overlay, ToastService toast, IServiceProvider services)
     {
@@ -27,6 +28,13 @@ public sealed class SettingsSaver
         _services = services;
         _timer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(350) };
         _timer.Tick += (_, _) => Flush();
+        _lastSaved = Snapshot();
+    }
+
+    private string Snapshot()
+    {
+        try { return System.Text.Json.JsonSerializer.Serialize(_settings.Current); }
+        catch { return Guid.NewGuid().ToString(); } // never treat an unserializable state as "unchanged"
     }
 
     public void Schedule(SettingsImpact impact = SettingsImpact.None)
@@ -41,9 +49,18 @@ public sealed class SettingsSaver
         _timer.Stop();
         var impact = _pending;
         _pending = SettingsImpact.None;
+        // Controls write their value back on load (combo boxes, sliders): skip saves that change nothing,
+        // otherwise ISettingsService.Changed would needlessly restart the pipeline.
+        var snapshot = Snapshot();
+        if (snapshot == _lastSaved) return;
         try
         {
-            _settings.Save();
+            // File.Replace fails transiently when another reader (AV scanner, indexer) briefly holds settings.json.
+            for (int attempt = 1; ; attempt++)
+            {
+                try { _settings.Save(); _lastSaved = snapshot; break; }
+                catch (IOException) when (attempt < 4) { Thread.Sleep(40 * attempt); }
+            }
         }
         catch (Exception ex)
         {

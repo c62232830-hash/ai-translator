@@ -1,4 +1,4 @@
-using System.Collections.ObjectModel;
+﻿using System.Collections.ObjectModel;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Translator.App.Services;
@@ -62,9 +62,11 @@ public sealed partial class SettingsViewModel : ObservableObject, IPageViewModel
 
     public SettingsViewModel(ISettingsService settings, ITranslationService translation, SettingsSaver saver, ToastService toast,
         LanguagesViewModel languages, AudioDevicesViewModel audio, ModelsViewModel models, OverlayController overlay,
-        HotkeyCoordinator hotkeys, SessionViewModel session, NavigationService nav, RecognitionInfo recognition)
+        HotkeyCoordinator hotkeys, SessionViewModel session, NavigationService nav, RecognitionInfo recognition,
+        UpdatesViewModel updates)
     {
         _settings = settings;
+        Updates = updates;
         _translation = translation;
         _saver = saver;
         _toast = toast;
@@ -211,6 +213,7 @@ public sealed partial class SettingsViewModel : ObservableObject, IPageViewModel
             ShowOverlayOnStart = s.General.ShowOverlayOnStart;
 
             foreach (var h in Hotkeys) h.Gesture = h.Action.Get(s.Hotkeys);
+            Updates?.Refresh();
         }
         finally { _loading = false; }
     }
@@ -360,6 +363,9 @@ public sealed partial class SettingsViewModel : ObservableObject, IPageViewModel
     partial void OnMinimizeToTrayOnCloseChanged(bool value) => Apply(s => s.General.MinimizeToTrayOnClose = value);
     partial void OnStartMinimizedToTrayChanged(bool value) => Apply(s => s.General.StartMinimizedToTray = value);
     partial void OnShowOverlayOnStartChanged(bool value) => Apply(s => s.General.ShowOverlayOnStart = value);
+
+    /// <summary>Auto-update toggle (shared with the "О программе" page).</summary>
+    public UpdatesViewModel Updates { get; }
 
     // hotkeys
     internal void OnHotkeyChanged(HotkeyItemViewModel item)
